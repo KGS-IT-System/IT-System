@@ -3011,7 +3011,7 @@ html[data-gsb][data-gsb][data-gsb]:not([data-sbc="1"]) .brand .lang-toggle .lang
 .ig-arc{animation:nxDraw 1s cubic-bezier(.2,.7,.2,1) both;}
 
 /* grid */
-.ig-grid{position:relative; display:grid; gap:12px; grid-template-columns:minmax(0,2fr) minmax(0,2.5fr) minmax(0,1.15fr) minmax(0,2.3fr) minmax(0,2.2fr);
+.ig-grid{position:relative; display:grid; gap:12px; grid-template-columns:minmax(0,1.9fr) minmax(0,2.35fr) minmax(0,1.55fr) minmax(0,2.2fr) minmax(0,2.1fr);
   grid-template-areas:"todo donut wave pie r1" "todo donut wave pie r2" "ml ml tl tl r3" "ml ml db db r4";}
 
 /* to-do picker */
@@ -3094,10 +3094,11 @@ html[data-gsb][data-gsb][data-gsb]:not([data-sbc="1"]) .brand .lang-toggle .lang
 .ig-wb u{display:block; width:100%; border-radius:4px 4px 0 0; background:linear-gradient(180deg, #29F1FF, rgba(24,169,189,.25)); box-shadow:0 0 8px rgba(41,241,255,.3); transform-origin:50% 100%; animation:nxGrow .8s cubic-bezier(.2,.7,.2,1) both;}
 
 /* responsive */
-@media(max-width:1500px){.ig-stats{grid-template-columns:repeat(3,minmax(0,1fr));}
+@container ig (max-width:1150px){.ig-stats{grid-template-columns:repeat(3,minmax(0,1fr));}
   .ig-grid{grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-areas:"todo donut pie" "todo wave r1" "r2 wave r3" "ml ml r4" "tl tl db";}}
-@media(max-width:900px){.ig-grid{grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:"todo donut" "pie wave" "r1 r2" "ml ml" "tl tl" "db db" "r3 r4";}}
-@media(max-width:640px){.ig{padding:10px;} .ig-stats{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;} .ig-grid{grid-template-columns:minmax(0,1fr); grid-template-areas:"todo" "donut" "pie" "wave" "r1" "r2" "ml" "tl" "db" "r3" "r4";}
+@container ig (max-width:760px){.ig-grid{grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:"todo donut" "pie wave" "r1 r2" "ml ml" "tl tl" "db db" "r3 r4";}}
+@media(max-width:640px){.ig{padding:10px;}}
+@container ig (max-width:560px){.ig-stats{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;} .ig-grid{grid-template-columns:minmax(0,1fr); grid-template-areas:"todo" "donut" "pie" "wave" "r1" "r2" "ml" "tl" "db" "r3" "r4";}
   .ig-sb{flex-direction:column; align-items:flex-start;} .ig-sps{grid-template-columns:1fr;} .ig-spl{flex-direction:row; flex-wrap:wrap;} .ig-tc b{font-size:16px;} .ig-tn em{font-size:9.5px; padding:2px 5px;}}
 @media(prefers-reduced-motion:reduce){.ig-arc,.ig-dseg,.ig-wl,.ig-head,.ig-pie,.ig-ln2,.ig-ml,.ig-fade,.ig-gc u,.ig-wb u{animation:none !important;}}
 
@@ -3136,8 +3137,8 @@ html[data-gsb][data-gsb][data-gsb]:not([data-sbc="1"]) .brand .lang-toggle .lang
 .ig-sv b{font-size:30px; font-weight:600;} .ig-sv span{font-size:12px;} .ig-spl{font-size:13px;}
 .ig-tn em{font-size:12.5px; padding:3px 10px;} .ig-tc b{font-size:26px; font-weight:600;} .ig-tc span{font-size:11px;}
 .ig-tn.up .ig-tc{top:calc(50% - 78px);} .ig-tn.up em{top:calc(50% - 30px);} .ig-tn.dn em{top:calc(50% + 12px);} .ig-tn.dn .ig-tc{top:calc(50% + 44px);} .ig-tl{min-height:170px;}
-@media(max-width:1800px) and (min-width:1501px){.ig-stat{padding:10px 10px 12px;} .ig-sb{gap:8px;} .ig-rw,.ig-rw .ig-ring{width:54px; height:54px;} .ig-sn strong{font-size:34px;}}
-@media(max-width:640px){.ig-stats{grid-template-columns:repeat(2,minmax(0,1fr));} .ig-sn strong{font-size:30px;} .ig-pt h3{font-size:15px;}}
+@container ig (min-width:1151px) and (max-width:1450px){.ig-stat{padding:10px 10px 12px;} .ig-sb{gap:8px;} .ig-rw,.ig-rw .ig-ring{width:54px; height:54px;} .ig-sn strong{font-size:34px;}}
+@container ig (max-width:560px){.ig-stats{grid-template-columns:repeat(2,minmax(0,1fr));} .ig-sn strong{font-size:30px;} .ig-pt h3{font-size:15px;}}
 
 .ig-xl.sp span{overflow:visible; text-overflow:clip;}
 
@@ -3165,6 +3166,44 @@ html[data-gsb][data-gsb][data-gsb]:not([data-sbc="1"]) .brand .lang-toggle .lang
 .ig-tone button i{width:14px; height:14px; border-radius:50%; box-shadow:0 0 6px rgba(255,255,255,.25);}
 .ig-tone button.on{border-color:var(--ta); color:#fff; background:color-mix(in srgb, var(--ta) 16%, transparent); box-shadow:0 0 12px color-mix(in srgb, var(--ta) 30%, transparent);}
 .ig-tone button:hover{border-color:var(--ta);}
+
+/* fill the screen at any zoom: dashboard uses the full content width; layout follows the wall's own width */
+.ig{container:ig / inline-size;}
+@container ig (min-width:2100px){.ig-grid{grid-auto-rows:auto;} .ig-pick{max-height:420px;}}
+
+/* Issue butterfly bars (replaces the vertical wave lines) */
+.ig-bfh{display:flex; justify-content:space-between; font-size:11.5px; font-weight:600; margin:-2px 0 6px;}
+.ig-bfw{flex:1; display:flex; flex-direction:column; gap:3px; min-height:250px;}
+.ig-bf{flex:1; min-height:17px; display:grid; grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr); align-items:center; cursor:help; border-radius:5px;}
+.ig-bf:hover{background:rgba(255,255,255,.05);}
+.ig-bf .l,.ig-bf .r{display:flex; align-items:center; gap:4px; height:11px; min-width:0;}
+.ig-bf .l{flex-direction:row-reverse;}
+.ig-bf u{display:block; height:100%; min-width:3px; box-shadow:0 0 8px color-mix(in srgb, var(--c) 45%, transparent);}
+.ig-bf .l u{border-radius:6px 2px 2px 6px; background:linear-gradient(270deg, var(--c), color-mix(in srgb, var(--c) 55%, transparent)); transform-origin:100% 50%; animation:igGrowX .8s cubic-bezier(.2,.7,.2,1) both;}
+.ig-bf .r u{border-radius:2px 6px 6px 2px; background:linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 55%, transparent)); transform-origin:0 50%; animation:igGrowX .8s cubic-bezier(.2,.7,.2,1) both;}
+.ig-bf b{font-size:11px; font-weight:700; color:#fff; white-space:nowrap;}
+.ig-bf i{width:3px; height:3px; border-radius:50%; background:rgba(120,170,255,.3);}
+.ig-bf em{font-style:normal; text-align:center; font-size:10.5px; color:#a9bdd9; white-space:nowrap; border-left:1px solid rgba(120,170,255,.22); border-right:1px solid rgba(120,170,255,.22); line-height:17px;}
+@keyframes igGrowX{from{transform:scaleX(0);}}
+.ig-bft{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-top:10px;}
+.ig-bft>div{text-align:center; padding:5px 2px; border-radius:8px; background:rgba(8,14,34,.55); border:1px solid rgba(120,170,255,.14); border-top:2px solid var(--c,#8fa6c9);}
+.ig-bft .warn{--c:#fbbf24;} .ig-bft .ok{--c:#34d399;}
+.ig-bft b{display:block; font:600 18px 'Inter',sans-serif; color:#fff;} .ig-bft span{font-size:10px; color:#a9bdd9;}
+@media(prefers-reduced-motion:reduce){.ig-bf u{animation:none !important;}}
+
+.ig-bf u{max-width:calc(100% - 18px);}
+
+/* Issue style 8: half gauge + numbers + bars by type */
+.ig-gw{cursor:help; margin:2px 0 4px;} .ig-gw svg{display:block; max-width:240px; margin:0 auto;}
+.ig-gv{font:700 32px 'Inter',sans-serif; fill:#fff;} .ig-gl2{font:500 11.5px 'Noto Sans Lao','Inter',sans-serif; fill:#a9bdd9;}
+.ig-g3{margin:8px 0 12px;} .ig-bft .bad{--c:#f87171;} .ig-bft .bad b{color:#ffb3b3;}
+.ig-gt{font-size:12.5px; font-weight:700; color:#eaf4ff; margin-bottom:7px;}
+.ig-gtl{display:flex; flex-direction:column; gap:7px;}
+.ig-gtr{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 22px; align-items:center; gap:7px; font-size:12px; color:#cfe0f7; cursor:help;}
+.ig-gtr span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;} .ig-gtr b{color:#fff; text-align:right;}
+.ig-gtr em{height:9px; border-radius:6px; background:rgba(120,170,255,.12); overflow:hidden;}
+.ig-gtr u{display:block; height:100%; border-radius:6px; background:linear-gradient(90deg, var(--ta), var(--tb)); box-shadow:0 0 8px color-mix(in srgb, var(--ta) 40%, transparent); transform-origin:0 50%; animation:igGrowX .8s cubic-bezier(.2,.7,.2,1) both;}
+.ig-gtr:hover{color:#fff;}
 
 .qr-report-mode > *:not(#kgsReport){display:none !important;}
 </style>
@@ -10426,8 +10465,8 @@ var KGSTask = (function(){
 
 /* ---- App version label (sidebar + Settings) ---- */
 (function(){
-  var B = {ver:'2026.12.03-r10', date:'26/11/2026',
-    note:'r10: QR Inbox connected to Google Sheet (Apps Script Web App, JSONP pull with key, auto-pull on Inbox open, duplicate-safe); full English translation; r9: License Log charts; IT Equipment Summary chart (by status) + device icons; KPI Dashboard score gauge, result-vs-target, monthly pass chart, trend sparklines; FRM codes removed (not found in any source file, unverified) and KPI sheet numbers 01-08 shown on the right of the menu; r8: menu regrouped (main files first, add-ons at the bottom), icons for every menu item, Spare-IT removed from the menu (see Asset Register Status = Spare), Windows/Security/Office/License Log/Software License merged into one Software License Register page with type buttons, MS Office columns added to License Log, License Log charts (status per licence type, Windows versions, licence types, Office editions, machines needing attention), line icons on type and status buttons, Support pages merged into one Support hub (Inbox, Support Log, Work Summary, Employee Directory), KPI menu ordered like the KPI workbook with sheet numbers 01-08 shown with Backup & Restore and AI Usage & Output Review hubs, Work Summary counts Issue Log ສຳເລັດ and ປິດ Case as closed, themed QR modal + staff form; r7: Support pack (Employee Directory, Support Log, Work Summary) + QR Inbox with staff report form (#/report), local-first backend adapter (Supabase/Google Sheet later); r6: Windows License + Spare-IT pages back in the menu; r5: device info shown first in forms, Remark column in tables, taller forms; r4: Serial + Department columns in licence tables, device columns in CSV export; r3: edit device info from licence/issue forms (writes to Asset Register); r2: linked Asset Register info in record forms; RPT-013 KPI importer + KPI Dashboard table; Task HUD v4; Face ID head-turn x2; CSS leak fixed'};
+  var B = {ver:'2026.12.04-r11', date:'26/11/2026',
+    note:'r11: Dashboard fills the full screen width at any zoom (layout follows the dashboard width); r10: new app logo, QR Print Studio, Backend settings, new infographic Dashboard (cyan + violet); QR Inbox connected to Google Sheet (Apps Script Web App, JSONP pull with key, auto-pull on Inbox open, duplicate-safe); full English translation; r9: License Log charts; IT Equipment Summary chart (by status) + device icons; KPI Dashboard score gauge, result-vs-target, monthly pass chart, trend sparklines; FRM codes removed (not found in any source file, unverified) and KPI sheet numbers 01-08 shown on the right of the menu; r8: menu regrouped (main files first, add-ons at the bottom), icons for every menu item, Spare-IT removed from the menu (see Asset Register Status = Spare), Windows/Security/Office/License Log/Software License merged into one Software License Register page with type buttons, MS Office columns added to License Log, License Log charts (status per licence type, Windows versions, licence types, Office editions, machines needing attention), line icons on type and status buttons, Support pages merged into one Support hub (Inbox, Support Log, Work Summary, Employee Directory), KPI menu ordered like the KPI workbook with sheet numbers 01-08 shown with Backup & Restore and AI Usage & Output Review hubs, Work Summary counts Issue Log ສຳເລັດ and ປິດ Case as closed, themed QR modal + staff form; r7: Support pack (Employee Directory, Support Log, Work Summary) + QR Inbox with staff report form (#/report), local-first backend adapter (Supabase/Google Sheet later); r6: Windows License + Spare-IT pages back in the menu; r5: device info shown first in forms, Remark column in tables, taller forms; r4: Serial + Department columns in licence tables, device columns in CSV export; r3: edit device info from licence/issue forms (writes to Asset Register); r2: linked Asset Register info in record forms; RPT-013 KPI importer + KPI Dashboard table; Task HUD v4; Face ID head-turn x2; CSS leak fixed'};
   window.KGS_BUILD = B;
   function paint(){
     ['appVer','gmVer'].forEach(function(id){
@@ -14160,18 +14199,22 @@ var KGSDash = (function(){
 
   /* ---- vertical waves: issues opened vs closed ---- */
   function igWaves(){
-    var months = last12(), iss = all('issues'), op = months.map(function(ym){ return cnt(iss, 'dateFound', ym); }), cl = months.map(function(ym){ return cnt(iss, 'closedDate', ym); });
-    var top = niceTop(Math.max.apply(null, op.concat(cl).concat([1]))), W = 100, H = 300, n = months.length;
-    var y = function(i){ return H-8-(i/(n-1))*(H-16); }, x = function(v){ return 14+v/top*(W-28); };
-    function ser(vals, col, name){ var pts = vals.map(function(v, i){ return [x(v), y(i)]; });
-      return {path:'<path class="ig-wl" d="'+smooth(pts)+'" stroke="'+col+'" vector-effect="non-scaling-stroke"/>', head:'<i class="ig-head" style="left:'+(pts[n-1][0]/W*100).toFixed(1)+'%;top:'+(pts[n-1][1]/H*100).toFixed(1)+'%;--c:'+col+'" data-tip="'+esc(name+' '+mLabel(months[n-1])+': '+vals[n-1])+'"></i>'}; }
-    var a = ser(op, IGP, L('ເປີດ','Opened')), b = ser(cl, IGK, L('ປິດ','Closed'));
-    var hit = months.map(function(ym, i){ return '<span style="top:'+((y(i)-12)/H*100).toFixed(1)+'%" data-tip="'+esc(mLabel(ym)+' · '+L('ເປີດ ','opened ')+op[i]+' · '+L('ປິດ ','closed ')+cl[i])+'"></span>'; }).join('');
-    var ml = months.map(function(ym, i){ return '<span style="top:'+(y(i)/H*100).toFixed(1)+'%">'+esc(mLabel(ym))+'</span>'; }).join('');
-    return igP({area:'wave', cls:'ig-wave', t:'Issue', sub:L('ເປີດ / ປິດ','open / close'), go:'issues',
-      body:'<div class="ig-wv"><div class="ig-wc"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+a.path+b.path+'</svg>'+a.head+b.head+'<div class="ig-wh">'+hit+'</div></div><div class="ig-wm">'+ml+'</div></div>'+
-        '<div class="ig-lg2"><span><i style="background:'+IGP+'"></i>'+L('ເປີດ','Opened')+' '+op.reduce(function(s,v){ return s+v; },0)+'</span><span><i style="background:'+IGK+'"></i>'+L('ປິດ','Closed')+' '+cl.reduce(function(s,v){ return s+v; },0)+'</span></div>'});
+    /* style 8 (user's pick): half gauge closure rate + 3 numbers + bars by issue type */
+    var iss = all('issues'), tot = iss.length, cls = iss.filter(function(r){ return good(r.status); }).length;
+    var openL = iss.filter(function(r){ return !good(r.status); }), over = openL.filter(function(r){ var a = age(r.dueDate); return a!==null && a>0; });
+    var cd = iss.map(function(r){ return r.closedDate ? daysBetween(r.dateFound, r.closedDate) : null; }).filter(function(x){ return x!==null && x>=0; }), avgD = avg(cd);
+    var pct = tot ? Math.round(cls/tot*100) : null, id = 'igga'+(++igUid);
+    var g = '<div class="ig-gw" data-tip="'+esc(L('ປິດແລ້ວ ','Closed ')+cls+' / '+tot+' Issue')+'"><svg viewBox="0 0 200 116" width="100%"><defs><linearGradient id="'+id+'" x1="0" x2="1"><stop offset="0" stop-color="'+DA+'"/><stop offset="1" stop-color="'+DB+'"/></linearGradient></defs>'+
+      '<path d="M18 100 A82 82 0 0 1 182 100" fill="none" stroke="rgba(120,170,255,.14)" stroke-width="15" stroke-linecap="round"/>'+
+      (pct?'<path class="ig-arc" d="M18 100 A82 82 0 0 1 182 100" pathLength="100" fill="none" stroke="url(#'+id+')" stroke-width="15" stroke-linecap="round" stroke-dasharray="'+pct+' 100" style="filter:drop-shadow(0 0 6px '+DA+'88)"/>':'')+
+      '<text x="100" y="88" text-anchor="middle" class="ig-gv">'+(pct===null?'—':pct+'%')+'</text><text x="100" y="108" text-anchor="middle" class="ig-gl2">'+esc(L('ອັດຕາປິດ','closure rate'))+'</text></svg></div>';
+    var n3 = '<div class="ig-bft ig-g3"><div class="'+(openL.length?'warn':'ok')+'"><b>'+openL.length+'</b><span>'+L('ຍັງເປີດ','still open')+'</span></div><div class="'+(over.length?'bad':'ok')+'"><b>'+over.length+'</b><span>'+L('ເກີນກຳນົດ','overdue')+'</span></div><div style="--c:#7fe9ff"><b>'+(avgD===null?'—':avgD)+'</b><span>'+L('ມື້ສະເລ່ຍ','avg days')+'</span></div></div>';
+    var types = groupCount(iss, function(r){ return r.issueType || r.system; }, 8), mt = types.length ? types[0][1] : 1;
+    var tb = '<div class="ig-gt">'+L('ຕາມປະເພດ','By type')+'</div><div class="ig-gtl">'+(types.length ? types.map(function(t){ return '<div class="ig-gtr" data-tip="'+esc(t[0]+': '+t[1]+' ('+Math.round(t[1]/tot*100)+'%)')+'"><span>'+esc(t[0])+'</span><em><u style="width:'+f1(t[1]/mt*100)+'%"></u></em><b>'+t[1]+'</b></div>'; }).join('') : '<div class="dh-empty">—</div>')+'</div>';
+    return igP({area:'wave', cls:'ig-wave', t:'Issue', sub:L('ອັດຕາປິດ + ຕາມປະເພດ','closure rate + by type'), go:'issues', body:g+n3+tb});
   }
+
+
 
   /* ---- exploded pie + table: licences by type ---- */
   function igPie(){
@@ -14327,7 +14370,7 @@ var KGSDash = (function(){
     }
   }
   function render(){
-    var c = $('#content');
+    var c = $('#content'); if(c) c.classList.add('wide');
     c.innerHTML = headHtml()+(state.dbReady? '' : dbBannerHtml())+'<div id="dhBody" class="dh-body"><div class="loading-row">'+L('ກຳລັງໂຫຼດ…','Loading…')+'</div></div>';
     tick(); if(nxClockT) clearInterval(nxClockT); nxClockT = setInterval(tick, 15000);
     var bb = document.getElementById('mcBoss'); if(bb) bb.addEventListener('click', function(){ var v = !boss(); try{ localStorage.setItem(BOSS_KEY, v?'1':'0'); }catch(e){} bb.classList.toggle('on', v); bb.setAttribute('aria-pressed', v); try{ Sound.click(); }catch(e){} paint(); });
