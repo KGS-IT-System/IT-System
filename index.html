@@ -3205,6 +3205,15 @@ html[data-gsb][data-gsb][data-gsb]:not([data-sbc="1"]) .brand .lang-toggle .lang
 .ig-gtr u{display:block; height:100%; border-radius:6px; background:linear-gradient(90deg, var(--ta), var(--tb)); box-shadow:0 0 8px color-mix(in srgb, var(--ta) 40%, transparent); transform-origin:0 50%; animation:igGrowX .8s cubic-bezier(.2,.7,.2,1) both;}
 .ig-gtr:hover{color:#fff;}
 
+/* r13: bigger card / panel titles (user: "ໂຕຫົວຂໍ້ຂອງແຕ່ລະອັນຂະຫຍາຍໃຫ້ໃຫຍ່ຂຶ້ນ") */
+.ig-sh b{font-size:19px; line-height:1.25; white-space:normal; overflow:visible; letter-spacing:.005em;}
+.ig-sh small{font-size:13px;}
+.ig-pt h3{font-size:20px; line-height:1.25;}
+.ig-pt h3:before{height:20px; width:5px;}
+.ig-pt small{font-size:13px;}
+@container ig (min-width:1151px) and (max-width:1450px){.ig-sh b{font-size:17px;}}
+@container ig (max-width:560px){.ig-sh b{font-size:16px;} .ig-pt h3{font-size:17px;}}
+
 /* ===== Face ID v2 (iPhone-style) ===== */
 .fx-login{display:flex; flex-direction:column; align-items:center; gap:8px; margin:2px 0 14px;}
 .fx-orb{position:relative; width:128px; height:128px; border-radius:50%; cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent;}
@@ -3289,6 +3298,9 @@ html[data-gsb][data-gsb][data-gsb]:not([data-sbc="1"]) .brand .lang-toggle .lang
 .fx-ebar{height:5px; border-radius:99px; background:rgba(120,170,255,.15); overflow:hidden; margin:10px 18% 4px;} .fx-ebar i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#29F1FF,#34d399); transition:width .2s;}
 @media(prefers-reduced-motion:reduce){.fx-ring .r-arc,.fx-orb .g-hex,.fx-enrol .fx-eticks,.fx-orb.shake{animation:none !important;}}
 .fx-btns [hidden]{display:none !important;}
+
+.gd-fs{margin-right:8px;} html[data-gsb][data-gsb][data-gsb] .gd-fs:hover,.gd-fs:hover{background:rgba(41,241,255,.16) !important; border-color:rgba(41,241,255,.6) !important; color:#7fe9ff !important;}
+.gd-fs.on{border-color:rgba(41,241,255,.6) !important; color:#7fe9ff !important;}
 
 .qr-report-mode > *:not(#kgsReport){display:none !important;}
 </style>
@@ -10216,8 +10228,8 @@ var KGSTask = (function(){
 
 /* ---- App version label (sidebar + Settings) ---- */
 (function(){
-  var B = {ver:'2026.12.04-r12', date:'26/11/2026',
-    note:'r12: Face ID v2 like iPhone (auto scan on the sign-in screen, ring enrolment in 2 passes, blink or one head turn for liveness, learns face changes, alternate appearance, Face ID settings + history); r11: Dashboard fills the full screen width at any zoom (layout follows the dashboard width); r10: new app logo, QR Print Studio, Backend settings, new infographic Dashboard (cyan + violet); QR Inbox connected to Google Sheet (Apps Script Web App, JSONP pull with key, auto-pull on Inbox open, duplicate-safe); full English translation; r9: License Log charts; IT Equipment Summary chart (by status) + device icons; KPI Dashboard score gauge, result-vs-target, monthly pass chart, trend sparklines; FRM codes removed (not found in any source file, unverified) and KPI sheet numbers 01-08 shown on the right of the menu; r8: menu regrouped (main files first, add-ons at the bottom), icons for every menu item, Spare-IT removed from the menu (see Asset Register Status = Spare), Windows/Security/Office/License Log/Software License merged into one Software License Register page with type buttons, MS Office columns added to License Log, License Log charts (status per licence type, Windows versions, licence types, Office editions, machines needing attention), line icons on type and status buttons, Support pages merged into one Support hub (Inbox, Support Log, Work Summary, Employee Directory), KPI menu ordered like the KPI workbook with sheet numbers 01-08 shown with Backup & Restore and AI Usage & Output Review hubs, Work Summary counts Issue Log ສຳເລັດ and ປິດ Case as closed, themed QR modal + staff form; r7: Support pack (Employee Directory, Support Log, Work Summary) + QR Inbox with staff report form (#/report), local-first backend adapter (Supabase/Google Sheet later); r6: Windows License + Spare-IT pages back in the menu; r5: device info shown first in forms, Remark column in tables, taller forms; r4: Serial + Department columns in licence tables, device columns in CSV export; r3: edit device info from licence/issue forms (writes to Asset Register); r2: linked Asset Register info in record forms; RPT-013 KPI importer + KPI Dashboard table; Task HUD v4; Face ID head-turn x2; CSS leak fixed'};
+  var B = {ver:'2026.12.05-r13', date:'26/11/2026',
+    note:'r13: full-screen button in the top bar (next to the lock); r12: Face ID v2 like iPhone (auto scan on the sign-in screen, ring enrolment in 2 passes, blink or one head turn for liveness, learns face changes, alternate appearance, Face ID settings + history); r11: Dashboard fills the full screen width at any zoom (layout follows the dashboard width); r10: new app logo, QR Print Studio, Backend settings, new infographic Dashboard (cyan + violet); QR Inbox connected to Google Sheet (Apps Script Web App, JSONP pull with key, auto-pull on Inbox open, duplicate-safe); full English translation; r9: License Log charts; IT Equipment Summary chart (by status) + device icons; KPI Dashboard score gauge, result-vs-target, monthly pass chart, trend sparklines; FRM codes removed (not found in any source file, unverified) and KPI sheet numbers 01-08 shown on the right of the menu; r8: menu regrouped (main files first, add-ons at the bottom), icons for every menu item, Spare-IT removed from the menu (see Asset Register Status = Spare), Windows/Security/Office/License Log/Software License merged into one Software License Register page with type buttons, MS Office columns added to License Log, License Log charts (status per licence type, Windows versions, licence types, Office editions, machines needing attention), line icons on type and status buttons, Support pages merged into one Support hub (Inbox, Support Log, Work Summary, Employee Directory), KPI menu ordered like the KPI workbook with sheet numbers 01-08 shown with Backup & Restore and AI Usage & Output Review hubs, Work Summary counts Issue Log ສຳເລັດ and ປິດ Case as closed, themed QR modal + staff form; r7: Support pack (Employee Directory, Support Log, Work Summary) + QR Inbox with staff report form (#/report), local-first backend adapter (Supabase/Google Sheet later); r6: Windows License + Spare-IT pages back in the menu; r5: device info shown first in forms, Remark column in tables, taller forms; r4: Serial + Department columns in licence tables, device columns in CSV export; r3: edit device info from licence/issue forms (writes to Asset Register); r2: linked Asset Register info in record forms; RPT-013 KPI importer + KPI Dashboard table; Task HUD v4; Face ID head-turn x2; CSS leak fixed'};
   window.KGS_BUILD = B;
   function paint(){
     ['appVer','gmVer'].forEach(function(id){
@@ -14522,6 +14534,35 @@ renderDashboard = KGSDash.render;
   window.KGSFace = { login:login, sideRefresh:function(){ addSideBtn(); refreshSide(); }, open:openSettings, _blink:blinkTracker, _ear:earOf, _dist:dist, _pose:poseOf };
   function boot(){ addSideBtn(); var a = $g('acctBox'); if(a && window.MutationObserver) new MutationObserver(function(){ addSideBtn(); refreshSide(); }).observe(a, {childList:true, subtree:true, characterData:true}); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+/* ---------- Full-screen button (top bar, next to the lock) — works even when F11 is a laptop media key ---------- */
+(function kgsFullScreen(){
+  var IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  var OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  function L(lo, en){ return (typeof state!=='undefined' && state.lang==='en') ? en : lo; }
+  function cur(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function toggle(){
+    try{
+      if(cur()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+      else { var r = document.documentElement, f = r.requestFullscreen || r.webkitRequestFullscreen; var p = f && f.call(r, {navigationUI:'hide'}); if(p && p.catch) p.catch(function(){}); }
+    }catch(e){}
+  }
+  function paint(){
+    var b = document.getElementById('gdFs'); if(!b) return; var on = !!cur();
+    b.innerHTML = on ? OUT : IN; b.classList.toggle('on', on);
+    var t = on ? L('ອອກຈາກເຕັມຈໍ (Esc)', 'Exit full screen (Esc)') : L('ເຕັມຈໍ', 'Full screen');
+    b.title = t; b.setAttribute('aria-label', t);
+  }
+  function add(){
+    if(document.getElementById('gdFs')) return; var lk = document.getElementById('gdLock'); if(!lk || !lk.parentNode) return;
+    var b = document.createElement('button'); b.className = 'gd-lock gd-fs'; b.id = 'gdFs'; b.type = 'button';
+    lk.parentNode.insertBefore(b, lk); b.addEventListener('click', function(){ try{ Sound.click(); }catch(e){} toggle(); }); paint();
+  }
+  document.addEventListener('fullscreenchange', paint); document.addEventListener('webkitfullscreenchange', paint);
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+  setTimeout(add, 1500);
+  window.KGSFull = {toggle:toggle};
 })();
 
 if(KGSSup.isReportMode()){ KGSSup.renderReport(); } else { Auth.start(initShell); }
