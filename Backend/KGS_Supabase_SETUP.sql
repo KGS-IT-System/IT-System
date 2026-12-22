@@ -1,5 +1,5 @@
 -- =====================================================================
--- KGS IT System — Supabase setup (r17: + Google Sheet user)
+-- KGS IT System — Supabase setup (r17: + Google Sheet user · r41: Sheet may also add signing answers)
 -- Run in Supabase › SQL Editor › New query.  Safe to run again.
 --   STEP 1  (this whole block)  : tables, security (RLS), history
 --   STEP 2  (bottom of file)    : give your Supabase user(s) access
@@ -92,7 +92,7 @@ drop policy if exists kgs_history_read   on public.kgs_history;
 create policy kgs_members_self   on public.kgs_members for select to authenticated using (user_id = auth.uid());
 create policy kgs_records_read   on public.kgs_records for select to authenticated using (public.kgs_is_member());
 create policy kgs_records_insert on public.kgs_records for insert to authenticated
-  with check (public.kgs_role() = 'officer' or (public.kgs_role() = 'sheet' and coll = 'intake'));
+  with check (public.kgs_role() = 'officer' or (public.kgs_role() = 'sheet' and coll in ('intake', 'signResp')));
 create policy kgs_records_update on public.kgs_records for update to authenticated
   using (public.kgs_role() = 'officer') with check (public.kgs_role() = 'officer');
 create policy kgs_history_read   on public.kgs_history for select to authenticated using (public.kgs_is_member());

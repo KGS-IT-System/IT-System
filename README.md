@@ -1,4 +1,4 @@
-# KGS IT System (r31 · 2026.12.09)
+# KGS IT System (r41b · 2026.12.21)
 
 Single-file IT management app for KGS (Khammany General Service), used by the IT Officer.
 
@@ -7,8 +7,120 @@ Single-file IT management app for KGS (Khammany General Service), used by the IT
   - With Supabase connected, all browsers share one main database.
 - `Backend/`: everything for Supabase + Google Sheet in one place. Guide: `ຄູ່ມືຕັ້ງຄ່າ_Supabase_GoogleSheet.md`.
   - `KGS_Supabase_SETUP.sql`: database, security and history.
-  - `Code.gs` + `Form.html`: Google Apps Script for the QR form, a readable copy of every module, and a daily Drive backup.
+  - `Code.gs` + `Form.html` + `Sign.html`: Google Apps Script for the QR form, the signing-link page, a readable copy of every module, and a daily Drive backup.
+  - `KGS_Supabase_SIGN_r41.sql`: run once if Supabase was set up before r41 (lets the Sheet user add signing answers).
 - `faceid/`: face-api.js (MIT licence) and model weights. This folder must stay next to `index.html`.
+
+## r41b changes
+- **Sale record FRM-DSC: new tick "asset sticker and KGS labels (QR) removed before handover"** (editor tab 2, section 2; printed in section 2).
+  - Closing a sale without this tick asks first.
+  - Existing signatures stay valid; ticking it on a record that is already signed asks for the signatures again.
+  - The sale record still fits one A4 page.
+- A sold asset keeps its Asset ID with status Disposed; the ID is never reused.
+
+## r41 changes
+- **E-signatures on every document, signed in person on an iPad.**
+  - **Full-screen signing mode:** press "✍ ເຊັນຕໍ່ໜ້າ" on a signature box and hand the iPad to the signer. The screen shows only that document. The signer reads it, chooses a decision (CEO: approve / conditional / reject; others: agree / disagree), signs with a finger or Apple Pencil and ticks "read and checked".
+  - "🔒 Hand back to IT" locks the app; IT unlocks it and returns to the same document. IT's own boxes do not lock.
+  - **Documents:** sale request FRM-DSP, sale record FRM-DSC, disposal form REG-003 (non-sale disposals), physical count report, KPI monthly approval (new printed sheet), NCR / CAPA record (new printed form). Handover forms keep their own signing window, now full screen.
+  - Each signature keeps a check code of the document. If the document is edited after signing, the box shows "changed — sign again" and the signature is not printed.
+  - The CEO decision, reviewer, approver and accountant names are filled in from the signatures.
+  - Signature boxes on every printed form are twice as tall (all forms still fit one A4 page; a handover with 8 or more items uses 2 pages).
+- **Sold items use the sale forms only:** a Disposal Log item with method "Sell" (or included in a sale request) no longer has its own one-device disposal form; printing it opens the sale request.
+- **Signer list** (👥, names / position / phone only — not system accounts). Only the admin and backup accounts sign in to the app.
+- **Backup way — signing link:** "📨 ສົ່ງລິ້ງ (ສຳຮອງ)" creates a one-time link (expires in 3 / 7 / 14 days) to send by WhatsApp / email / QR when the signer is away. The answer comes back by itself through Supabase.
+  - Needs, once: `Backend/KGS_Supabase_SIGN_r41.sql` in Supabase, `Code.gs` v2.2 + a new HTML file `Sign` in Apps Script, then Deploy → Manage deployments → New version (same URL). See the guide. Signing in person works without this.
+- New collections synced to Supabase: `docSigns`, `signers`, `signReq`, `signResp`. The Google Sheet does not copy the signing links or answers (a tab "SignLog" keeps a short line per answer).
+
+## r40 changes
+- **Year-end close** (Settings → Data → "📅 ປິດປີ"): choose a year; the app first downloads a full backup (`kgs-it-year-close-<year>-backup-<date>.json`, keep it on the Synology), then clears only finished records dated up to 31/12 of that year — closed issues and CAPA, Backup / Restore / AI usage logs, dated security-check results, closed support and QR inbox items, count records, closed safety checks and risks, evidence photos, and old change-history entries.
+  - Kept: assets, licences, handovers and signatures, disposal log and sale forms, stock, employees, KPI, documents, revisions, maintenance plan, everything still open, settings and accounts.
+  - Shows each type's count and size and the storage before → after; you must type the year to confirm. The close is recorded in the change history.
+- Settings → Data: the "clear Excel data" and "year-end close" buttons have icons and a one-line description.
+
+## r39 changes
+- **Disposal by sale** (Disposal Log → "💰 ໃບສະເໜີຂາຍ / ບັນທຶກການຂາຍ"), the two forms added to the asset workbook on 17/12/2026:
+  - **KGS-IT-FRM-DSP — IT Asset Disposal (Sale) Request** (DSP-REQ-YYYY-NNN): pick items from the Disposal Log, expected price, justification (Lao / English), data handling, attachments; approval Requested by IT Officer → Reviewed by Admin / Finance → Approved by CEO, with decision and conditions.
+  - **KGS-IT-FRM-DSC — IT Asset Disposal Completion Record** (DSC-YYYY-NNN): sale date, buyer, phone, address, receipt no., payment, actual price and data wipe per item, wiped by / witness, voucher no.
+  - **Close**: writes sale date, buyer and receipt no. into the Disposal Log and sets the assets to Disposed (asks first).
+  - Printed in the same layout as the Excel sheets (Lao / English on one A4 page). The company name comes from Settings → "🏢 ຂໍ້ມູນບໍລິສັດ".
+  - Both appear on the Documents page; the Controlled forms tab lists FRM-DSP and FRM-DSC (Rev. / effective date editable).
+- Excel import: the "Disposal Request / Completion" sheets are reported as forms made in the app; the note on licence expiry dates typed as text is corrected (the app counts them; Excel formulas do not).
+
+## r38 changes
+- **Asset stickers (ISO 9001 8.5.2 identification).** IT Asset Register → "🏷 ພິມສະຕິກເກີ". One size for every device: 40 × 20 mm, with the company logo, "KGS · IT ASSET", Asset ID, device type, "ຊັບສິນບໍລິສັດ · ຫ້າມແກະອອກ" and a QR code.
+  - The QR opens the QR support form with the Asset ID filled in (uses the Web App URL set in "📱 QR ແຈ້ງບັນຫາ"). Without that URL the QR holds the Asset ID only, and the dialog warns.
+  - Choose devices by search, type, "not printed / printed" (follows the branch selector); 1 or 2 copies.
+  - Output: A4 sheet, 44 stickers per page with cut lines (for a print shop: Save as PDF, scale 100 %), or a label printer (one 40 × 20 mm label per page).
+  - Each print is recorded (date, by, count) and shown in the asset record, which also has a "print this sticker" button. The record is kept when Excel data is cleared.
+
+## r37 changes
+- **Backup reminder.** The app remembers each "💾 Backup (JSON)" in this browser. After sign-in it warns if there has never been a backup or the last one is older than 7 days ("Backup now" / "Later" = not again today). Settings shows the last backup date under the Backup button.
+- **New menu group "ISO — ຄຸນນະພາບ, ຄວາມສ່ຽງ ແລະ ຄວາມປອດໄພ":**
+  - **Data quality** (ISO 7.5.3 / 9.1): 29 automatic checks across all modules (assets, licences, issues, CAPA, backup, AI, Security Checklist, Management Review, documents, risks, maintenance, safety), ranked High / Medium / Low. Click a record to open and fix it; CSV export. Follows the branch selector.
+  - **Physical count** (ISO 7.1.3): yearly count of every device (✓ found / ⚠ damaged / ✗ not found + note), progress, CSV and a printed count report on the letterhead. Updates Last Verified in the IT Asset Register. Count results are kept even after "Clear Excel data".
+  - **IT Risk Register** (ISO 6.1): likelihood × impact (1–5) gives the risk level; action, owner, due date, review date.
+  - **Preventive Maintenance** (ISO 7.1.3): task, frequency, last done; the next due date and overdue status are calculated.
+  - **Equipment Safety Check** (ISO 45001): cables, sockets, UPS, heat, ergonomics, fire extinguisher; hazards are followed up to closure.
+- **Issue → CAPA:** an issue record has "🧩 Open a CAPA from this issue" (number, source and description filled in) and shows the linked CAPAs. CAPA records gain "source" and "effectiveness check" fields.
+- "+ Add" fills the next number: RSK-001, PM-001, SAF-2026-001, IT-CAPA-00n.
+- The new registers sync to Supabase and the Google Sheet copy like the other modules (no SQL or Code.gs change).
+
+## r36 changes
+- **Licence expiry dates typed as text** (for example 17/10/2026) now count everywhere: Dashboard licence card, to-do list, KPI-08 and Boss view. Before, only the licence register counted them.
+- **Browser storage guard.** Each browser keeps the app data in its own storage (about 5 MB per site; photos use the most).
+  - From 80 % used, an orange bar warns once at 80 %, 90 % and 95 %, with the size used and the size of the photos.
+  - If a save fails because the storage is full, a red bar stays on screen with "⬇ Backup ດຽວນີ້". The form stays open, so nothing typed is lost, and the app no longer says "saved".
+
+## r35 changes
+- **New "Documents" page** (menu: Documents · ISO 7.5, after Revision History). It lists every handover / return / transfer form (one row per HO No.) and every disposal form in one place.
+  - Boxes: all · waiting for signature · signed · changed after signing · disposal forms. Click a box to filter.
+  - Filters: Show (All / Waiting / Signed / Controlled forms) and Type (Issue, Return, Transfer, Disposal). Search by document no., employee, asset ID, serial or branch. CSV export.
+  - Two views: ☰ table (grouped by month) and ▦ cards. The app remembers the choice.
+  - Each row: 👁 view, 🖨 print ລາວ / EN, ✍ sign, 📷 photos, ↗ open the source register.
+- **Full-document viewer.** Click 👁 or the document number to see the whole A4 form: ລາວ / EN switch, zoom − / whole page / +, print / PDF and sign. Close with ✕, Esc or a click outside.
+- **Controlled forms** tab: KGS-IT-FRM-HO and the disposal form with Rev., effective date, signing method, use count, ✎ edit wording and 🕘 change history.
+- Asset and employee records show "Related documents" with view and print buttons.
+
+## r34b changes
+- Dashboard: "Assets by type" and "Licences by type" are back to the r33 design (the larger r34 version was removed).
+
+## r34 changes
+- **Handover e-signature.** Each HO No. is signed on the IT screen by the recipient and IT. Special cases (On Hold, CEO as recipient, etc.) add the CEO's signature. A return needs Return Check before signing. A warning shows when the standard kit is incomplete.
+- **Printed forms in Lao and English** (🖨 ລາວ / 🖨 EN): handover / return form KGS-IT-FRM-HO and a new disposal form (from Disposal Log). All use the company letterhead; signatures sit at the bottom of the page. The form wording, Rev. and effective date are edited in the app (✎). A signed form keeps the wording it was signed with.
+- **Company profile** in Settings → "🏢 ຂໍ້ມູນບໍລິສັດ": name, address, phone, e-mail, website, issuing unit and logo (Lao / English). Every document uses it. Type it once after updating.
+- **Photo evidence** (📷) on disposal and handover records: up to 8 photos, shrunk automatically, each with a caption and a note. Photos 1–2 print on the form page; more go on an annex page.
+- **IT Asset Register** adds standard fields: Employee ID, purchase date / cost / supplier / PO, warranty, useful life and replacement due, OS, disk encryption, MAC, Last Verified. They are read from Excel by header name; a blank Excel cell keeps the value in the app. Lifecycle status column and a Boss-view lifecycle section.
+- **Clear Excel data** (Settings → "🧹 ລ້າງຂໍ້ມູນຈາກ Excel"): use it before importing an Excel file in which rows were removed or renumbered. It downloads a backup first, then clears only the tables that come from Excel. Accounts, Face ID, Support Log + QR Inbox, employees, change history, signatures, photos and settings are kept. With Supabase connected the cleared records are deleted there too, so import the new Excel file right after.
+- Excel import: asks before overwriting app data (the app is the master copy); Handover For Asset ID / Signed Date / Return Check; stock counts Transfer as issued; ID-only rows are reported as empty.
+
+## r33 changes
+- **Support case times and SLA.** Each Support Log case records three date-times, all filled in automatically:
+  - reported: when the QR form was sent;
+  - accepted (approved): when IT clicks "accept", together with who accepted;
+  - closed.
+- **Closing a case** requires the outcome resolved / not resolved.
+- **Resolution time** runs from acceptance to closing. Waiting time in the Inbox is shown but not counted.
+- **SLA targets** count calendar time from acceptance:
+  - High 12 h;
+  - Medium 24 h;
+  - Low 6 days.
+- **SLA labels:** a case shows "on time", "near" (80 % of the target used) or "overdue". Overdue cases show:
+  - a red count on the Support menu;
+  - an item in the Dashboard to-do;
+  - a summary bar in Support Log.
+- **Work Summary** adds: closed cases, resolved / not resolved, average resolution hours, % within SLA.
+- **Dashboard:** a new top card "Support SLA" shows the % within SLA this month, open cases, over / near, and average hours. Clicking it opens Work Summary.
+- **Boss view** has these sections:
+  - a period selector: 6 months / 12 months / full year with a year picker;
+  - key indicators with traffic lights: backup, restore test, Security Checklist, valid licences, issue closure, Support within SLA. Colours: ≥ 80 % good, 60–79 % watch, < 60 % urgent;
+  - trends: KPI pass %, IT jobs per month, Support within SLA;
+  - branch comparison: Head Office / Luang Prabang / Khammouane;
+  - change vs last month on the 4 summary boxes.
+
+## r32 changes
+- The app logo is animated with the "heartbeat" effect. The core behind the K beats twice. An energy wave then runs out through the rings, lighting each ring in turn. The ✦ star twinkles when the wave reaches the edge. Day mode uses deep blue. Static copies (browser-tab icon, printed QR poster) are unchanged. People who turn on "reduce motion" see a still logo.
+- Backend: `Form.html` v2.2 (QR staff form). It shows the same animated logo, larger (64 px). In Apps Script, paste the new Form.html, then Deploy → Manage deployments → ✏ → New version. The URL stays the same, so the printed QR codes still work. `Code.gs` is unchanged (v2.1).
 
 ## r31 changes
 - Backend: `Code.gs` v2.1. The Google Sheet no longer shows cancelled records and gets no change-history (auditLog) tab; new modules get their own tabs. No Supabase SQL change. See the setup guide, section "ປ່ຽນແປງ".

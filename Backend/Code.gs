@@ -9,8 +9,11 @@
  * Never use the secret / service_role key here.
  */
 /* v2.1 (2026-12-09): no tab for the change history (auditLog: kept in Supabase + daily backup); cancelled records hidden. */
-var NO_MIRROR = ['auditLog'];
-var VER = '2.1', SHEET = 'Intake', CFG = 'Config', INDEX = 'ສາລະບານ', TZ_DEF = 'Asia/Vientiane';
+/* v2.2 (2026-12-21, app r41): signing page — a one-time link (?sign=<id>&t=<token>) shows the document; the signer signs
+   with a finger and approves / rejects. The answer goes to Supabase (collection signResp) and a short line to the tab
+   "SignLog". Needs Sign.html (file name "Sign") and the SQL file KGS_Supabase_SIGN_r41.sql (lets the Sheet user add signResp). */
+var NO_MIRROR = ['auditLog', 'signReq', 'signResp'];
+var VER = '2.2', SHEET = 'Intake', CFG = 'Config', INDEX = 'ສາລະບານ', TZ_DEF = 'Asia/Vientiane';
 var HEAD = ['Timestamp','RefNo','ReceivedDate','EmpCode','Category','Description','Urgency','Location','Status','Supabase'];
 var CATS = ['Job365','ລົງທະບຽນ / ຖອນສິດພະນັກງານ','ບັນຊີ / ອີເມວ / ລະຫັດ (ຊ່ວຍຕັ້ງຄ່າ)','ຊອບແວ / ແອັບ ວິທີໃຊ້','ເອກະສານ / ຂໍ້ມູນ / ລາຍງານ','ຊ່ວຍເລື່ອງເນັດທົ່ວໄປ','ພັດທະນາລະບົບ / ແອັບ','ຄອມ / ອຸປະກອນມີບັນຫາ','ອື່ນໆ'];
 var URG = ['Low','Medium','High'];
@@ -66,6 +69,7 @@ function writeConfig_(){
 function doGet(e){
   var p = (e && e.parameter) || {};
   if(p.action === 'pull') return pull_(p);
+  if(p.sign) return signPage_(p);
   if(p.action === 'ping') return out_(p, {ok:true, app:'KGS-IT-QR', ver:VER, supabase:!!P_().getProperty('SB_URL'), lastSync:P_().getProperty('LAST_SYNC') || '', time:new Date().toISOString()});
   var t = HtmlService.createTemplateFromFile('Form');
   t.loc = clean_(p.loc, 60).replace(/^'/, '');
@@ -321,6 +325,70 @@ function showStatus(){
     '\nຊິງຄ໌ລ່າສຸດ: ' + (p.getProperty('LAST_SYNC') || '—') + '\nສຳຮອງລ່າສຸດ: ' + (p.getProperty('LAST_BACKUP') || '—') + '\nບັນຫາ: ' + (p.getProperty('LAST_ERROR') || '—') +
     '\nTrigger: ' + ScriptApp.getProjectTriggers().map(function(t){ return t.getHandlerFunction(); }).join(', '));
 }
+
+/* ================= signing page (app r41) ================= */
+var SIGN_LOG = 'SignLog', SIGN_HEAD = ['Timestamp','RequestId','Form','DocNo','Box','Signer','Decision','Note'];
+var DEC_AP = ['Approved','Conditional','Rejected'], DEC_OT = ['Agree','Disagree'];
+function signPage_(p){
+  var t = HtmlService.createTemplateFromFile('Sign');
+  var sid = String(p.sign || ''), tok = String(p.t || '');
+  t.sid = /^sq_[A-Za-z0-9]{16}$/.test(sid) ? sid : ''; t.tok = /^[A-Za-z0-9]{32}$/.test(tok) ? tok : '';   /* only safe characters reach the page */
+  return t.evaluate().setTitle('KGS · ເຊັນເອກະສານ / Sign document').addMetaTag('viewport','width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
+}
+function sameTok_(a, b){ a = String(a || ''); b = String(b || ''); if(!a || a.length !== b.length) return false; var d = 0; for(var i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
+/* checks the link; returns the request or a reason it cannot be used */
+function signCheck_(id, tok){
+  if(!/^sq_[A-Za-z0-9]{16}$/.test(String(id || '')) || !/^[A-Za-z0-9]{32}$/.test(String(tok || ''))) return {why:'bad'};
+  if(!P_().getProperty('SB_URL')) return {why:'offline'};
+  var rows = sb_('GET', '/rest/v1/' + T + '?select=data,deleted&coll=eq.signReq&id=eq.' + encodeURIComponent(id)) || [];
+  if(!rows.length || rows[0].deleted || !rows[0].data || rows[0].data._deleted) return {why:'bad'};
+  var q = rows[0].data;
+  if(!sameTok_(q.tok, tok)) return {why:'bad'};
+  var done = sb_('GET', '/rest/v1/' + T + '?select=id&coll=eq.signResp&id=eq.' + encodeURIComponent(id)) || [];
+  if(done.length || q.status === 'signed' || q.status === 'rejected') return {why:'used', q:q};
+  if(q.status === 'cancelled') return {why:'cancelled', q:q};
+  if(!q.expires || new Date(q.expires).getTime() < Date.now()) return {why:'expired', q:q};
+  return {q:q};
+}
+/* called by Sign.html */
+function signLoad(id, tok){
+  try{
+    var c = signCheck_(id, tok), q = c.q || {};
+    var head = {docNo:q.docNo || '', title:q.title || '', form:q.form || '', company:q.company || 'KGS', signerName:q.signerName || '', signerPos:q.signerPos || ''};
+    if(c.why) return {ok:false, why:c.why, doc:head};
+    head.slotLo = q.slotLo || ''; head.slotEn = q.slotEn || ''; head.slotPos = q.slotPos || ''; head.approver = !!q.approver;
+    head.expires = q.expires; head.html = String(q.html || '');
+    return {ok:true, doc:head};
+  }catch(e){ P_().setProperty('LAST_ERROR', now_() + ' — sign: ' + e.message); return {ok:false, why:'error'}; }
+}
+function signSubmit(id, tok, f){
+  f = f || {};
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try{
+    var c = signCheck_(id, tok); if(c.why) return {ok:false, why:c.why};
+    var q = c.q, dec = String(f.decision || ''), allowed = q.approver ? DEC_AP : DEC_OT;
+    if(allowed.indexOf(dec) < 0) return {ok:false, why:'form', msg:'decision'};
+    var note = txt_(f.note, 500), name = txt_(f.name, 80) || q.signerName;
+    if(dec !== 'Approved' && dec !== 'Agree' && !note) return {ok:false, why:'form', msg:'note'};
+    var d = String(f.d || '');
+    if(d.length < 8 || d.length > 60000 || !/^[ML0-9 .l\-]+$/.test(d)) return {ok:false, why:'form', msg:'signature'};
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200"><path d="' + d + '" fill="none" stroke="#0b1f3a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var at = new Date().toISOString();
+    var data = {reqId:id, decision:dec, note:note, name:name, img:'data:image/svg+xml;base64,' + Utilities.base64Encode(svg, Utilities.Charset.UTF_8), at:at, ua:txt_(f.ua, 160), _createdAt:at};
+    try{ sb_('POST', '/rest/v1/' + T, [{coll:'signResp', id:id, deleted:false, data:data}], 'return=minimal'); }
+    catch(e){ if(/409|23505|duplicate/i.test(e.message)) return {ok:false, why:'used'}; throw e; }
+    try{ logSign_(at, q, id, name, dec, note); }catch(e){}
+    return {ok:true, at:at, decision:dec};
+  }catch(e){ P_().setProperty('LAST_ERROR', now_() + ' — sign: ' + e.message); return {ok:false, why:'error'}; }
+  finally { lock.releaseLock(); }
+}
+function logSign_(at, q, id, name, dec, note){
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(SIGN_LOG);
+  if(!sh){ sh = ss.insertSheet(SIGN_LOG); sh.appendRow(SIGN_HEAD); sh.setFrozenRows(1); sh.getRange(1, 1, 1, SIGN_HEAD.length).setFontWeight('bold'); }
+  sh.appendRow([new Date(at), id, clean_(q.form, 40), clean_(q.docNo, 40), clean_(q.slotEn, 40), clean_(name, 80), dec, clean_(note, 300)]);
+}
+function txt_(s, max){ return String(s == null ? '' : s).replace(/[\u0000-\u0009\u000b-\u001f<>]+/g, ' ').trim().slice(0, max); }
 
 /* ================= helpers ================= */
 function out_(p, obj){

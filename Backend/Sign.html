@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- KGS IT System · signing page (Code.gs v2.2, app r41). File name in Apps Script: Sign -->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#060b1a;color:#e8ecff;font-family:system-ui,"Noto Sans Lao","Phetsarath OT",sans-serif}
+body{background:radial-gradient(900px 520px at 12% -8%,rgba(41,241,255,.18),transparent 60%),radial-gradient(800px 520px at 100% 108%,rgba(183,108,255,.2),transparent 60%),#060b1a;min-height:100vh;padding:14px 12px 40px}
+.card{max-width:860px;margin:0 auto;background:rgba(14,22,48,.78);border:1px solid rgba(41,241,255,.28);border-radius:20px;padding:16px 14px 20px;box-shadow:0 10px 50px rgba(0,0,0,.5)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}.brand b{display:block;font-size:12px;letter-spacing:.24em;color:#29F1FF}.brand span{font-size:12px;color:#9fb5d6}
+.dot{width:38px;height:38px;border-radius:50%;background:rgba(41,241,255,.1);box-shadow:0 0 16px rgba(41,241,255,.35);display:flex;align-items:center;justify-content:center;font-size:19px}
+h2{margin:2px 0 4px;font-size:19px;background:linear-gradient(90deg,#29F1FF,#B76CFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.meta{font-size:13px;color:#b8c8e6;line-height:1.6}.meta b{color:#fff}
+.who{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(41,241,255,.07);border:1px solid rgba(41,241,255,.3);font-size:13.5px;line-height:1.55}
+.docbox{margin:12px 0;background:#d9dde6;border-radius:12px;overflow:hidden;position:relative}
+.docbox .bar{display:flex;justify-content:space-between;align-items:center;background:#0e1838;padding:6px 10px;font-size:12px;color:#9fb5d6}
+.docbox .bar button{background:rgba(41,241,255,.12);border:1px solid rgba(41,241,255,.4);color:#cfefff;border-radius:8px;padding:4px 10px;font:inherit;font-size:12px}
+.vp{overflow:auto;-webkit-overflow-scrolling:touch}.sc{transform-origin:0 0}
+.sc iframe{display:block;width:794px;height:1123px;border:0;background:#fff}
+h3{font-size:14.5px;margin:18px 0 8px;color:#cfe0f7}
+.dec{display:grid;gap:8px}.dec label{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:12px;border:1px solid rgba(120,170,255,.28);background:rgba(8,16,38,.55);cursor:pointer;font-size:14px}
+.dec input{width:18px;height:18px;accent-color:#29F1FF}.dec label.on{border-color:#29F1FF;background:rgba(41,241,255,.12)}
+.dec label.rej.on{border-color:#ff7a90;background:rgba(255,122,144,.12)}
+label.f{display:block;margin:12px 0 5px;color:#b8c8e6;font-size:12.5px}
+input[type=text],textarea{width:100%;background:rgba(8,16,38,.75);border:1px solid rgba(120,170,255,.28);color:#fff;border-radius:12px;padding:10px 12px;font:inherit;outline:none}
+textarea{min-height:70px;resize:vertical}
+.pad{background:#fff;border-radius:12px;overflow:hidden;border:2px dashed rgba(41,241,255,.5)}
+.pad canvas{display:block;width:100%;height:auto;touch-action:none;aspect-ratio:3/1}
+.padbar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;color:#9fb5d6}
+.padbar button{background:transparent;border:1px solid rgba(120,170,255,.4);color:#cfe0f7;border-radius:8px;padding:4px 12px;font:inherit;font-size:12px}
+.ck{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:13.5px;line-height:1.45}.ck input{width:20px;height:20px;margin-top:1px;accent-color:#29F1FF;flex:none}
+.btn{width:100%;margin-top:16px;background:linear-gradient(90deg,#29F1FF,#B76CFF);color:#06142b;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer;box-shadow:0 6px 26px rgba(41,241,255,.3)}
+.btn:disabled{opacity:.55}
+.err{color:#ff8a9a;font-size:13px;min-height:18px;margin-top:8px}
+.center{text-align:center;padding:26px 6px}.big{font-size:46px;margin:6px 0}
+.muted{color:#9fb5d6;font-size:12.5px;line-height:1.55}
+.load{text-align:center;padding:50px 10px;color:#9fb5d6}
+</style></head><body>
+<div class="card" id="app"><div class="load">⏳ ກຳລັງໂຫຼດເອກະສານ… / Loading…</div></div>
+<script>
+var SID = '<?!= sid ?>', TOK = '<?!= tok ?>';   /* checked on the server: letters, digits and _ only */
+var A = document.getElementById('app'), DOC = null, D = '';
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function d8(x){ var m = /^(\d{4})-(\d{2})-(\d{2})T?(\d{2})?:?(\d{2})?/.exec(String(x || '')); if(!m) return ''; var d = new Date(x); try{ return d.toLocaleString('en-GB', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'}); }catch(e){ return m[3]+'/'+m[2]+'/'+m[1]; } }
+function brand(c){ return '<div class="brand"><div class="dot">✍</div><div><b>KGS · E-SIGN</b><span>'+esc(c || 'KGS')+'</span></div></div>'; }
+var WHY = {
+  used:['✅','ເອກະສານນີ້ເຊັນແລ້ວ','This document has already been signed with this link.'],
+  expired:['⌛','ລິ້ງນີ້ໝົດອາຍຸແລ້ວ','This link has expired. Please ask IT for a new link.'],
+  cancelled:['✖','ລິ້ງນີ້ຖືກຍົກເລີກແລ້ວ','This link was cancelled by IT.'],
+  bad:['⚠','ລິ້ງບໍ່ຖືກຕ້ອງ','This link is not valid. Check that the whole link was opened.'],
+  offline:['⚠','ລະບົບຍັງບໍ່ພ້ອມ','The system is not connected yet. Please tell IT.'],
+  error:['⚠','ມີບັນຫາຊົ່ວຄາວ','Temporary problem. Please try again in a minute.']
+};
+function stop(why, doc){
+  var w = WHY[why] || WHY.error;
+  A.innerHTML = brand(doc && doc.company)+'<div class="center"><div class="big">'+w[0]+'</div><h2>'+esc(w[1])+'</h2><div class="muted">'+esc(w[2])+
+    (doc && doc.docNo ? '<br><br>'+esc(doc.title)+' · <b>'+esc(doc.docNo)+'</b>' : '')+'<br>'+(why==='expired' || why==='bad' ? 'ກະລຸນາຕິດຕໍ່ IT ເພື່ອຂໍລິ້ງໃໝ່.' : '')+'</div></div>';
+}
+function show(r){
+  if(!r || !r.ok) return stop(r ? r.why : 'error', r && r.doc);
+  DOC = r.doc; var d = DOC, ap = d.approver;
+  var opts = ap ? [['Approved','✅ ອະນຸມັດ / Approve',''], ['Conditional','☑ ອະນຸມັດ ມີເງື່ອນໄຂ / Approve with conditions',''], ['Rejected','✖ ບໍ່ອະນຸມັດ / Reject','rej']]
+                : [['Agree','✅ ເຫັນດີ ແລະ ເຊັນ / Agree and sign',''], ['Disagree','✖ ບໍ່ເຫັນດີ / Do not agree','rej']];
+  A.innerHTML = brand(d.company)+
+    '<h2>'+esc(d.title)+'</h2><div class="meta">'+esc(d.form)+' · ເລກທີ / No. <b>'+esc(d.docNo)+'</b><br>ລິ້ງໃຊ້ໄດ້ເຖິງ / Valid until: '+esc(d8(d.expires))+'</div>'+
+    '<div class="who">ທ່ານ <b>'+esc(d.signerName)+'</b>'+(d.signerPos ? ' ('+esc(d.signerPos)+')' : '')+'<br>ເຊັນໃນຊ່ອງ / Signing as: <b>'+esc(d.slotLo)+' / '+esc(d.slotEn)+'</b> ('+esc(d.slotPos)+')</div>'+
+    '<h3>1. ອ່ານເອກະສານ / Read the document</h3>'+
+    '<div class="docbox"><div class="bar"><span>A4 · '+esc(d.docNo)+'</span><button type="button" id="zm">🔍 ຂະຫຍາຍ / Zoom</button></div><div class="vp" id="vp"><div class="sc" id="sc"><iframe id="fr" title="document" sandbox="allow-same-origin"></iframe></div></div></div>'+
+    '<h3>2. ຄຳຕັດສິນ / Decision</h3><div class="dec" id="dec">'+opts.map(function(o, i){ return '<label class="'+o[2]+(i===0 ? ' on' : '')+'"><input type="radio" name="dc" value="'+o[0]+'"'+(i===0 ? ' checked' : '')+'> '+esc(o[1])+'</label>'; }).join('')+'</div>'+
+    '<label class="f" id="nl">ໝາຍເຫດ / Note <span id="nreq"></span></label><textarea id="nt" maxlength="500" placeholder="'+(ap ? 'ເງື່ອນໄຂ ຫຼື ເຫດຜົນ / Conditions or reason' : 'ເຫດຜົນ / Reason')+'"></textarea>'+
+    '<label class="f">ຊື່ຜູ້ເຊັນ / Your name</label><input type="text" id="nm" maxlength="80" value="'+esc(d.signerName)+'">'+
+    '<h3>3. ເຊັນ / Sign</h3><div class="pad"><canvas id="cv" width="600" height="200"></canvas></div><div class="padbar"><span>ເຊັນດ້ວຍນິ້ວມື / Sign with your finger</span><button type="button" id="cl">ລຶບ / Clear</button></div>'+
+    '<label class="ck"><input type="checkbox" id="ok"><span>ຂ້ອຍໄດ້ອ່ານ ແລະ ກວດເອກະສານນີ້ແລ້ວ ແລະ ລາຍເຊັນນີ້ແມ່ນຂອງຂ້ອຍ. / I have read this document and this is my signature.</span></label>'+
+    '<button class="btn" id="go">✓ ສົ່ງ / Submit</button><div class="err" id="er"></div>'+
+    '<div class="muted">ລິ້ງນີ້ໃຊ້ໄດ້ເທື່ອດຽວ. ເມື່ອສົ່ງແລ້ວ ແກ້ໄຂບໍ່ໄດ້. / This link works once; after submitting it cannot be changed.</div>';
+  var fr = document.getElementById('fr'), sc = document.getElementById('sc'), vp = document.getElementById('vp'), zoom = false;
+  function fit(){ var w = vp.clientWidth || 340, k = zoom ? 1 : Math.min(1, w / 794), h = 1123;
+    try{ var b = fr.contentDocument && fr.contentDocument.body; if(b) h = Math.max(1123, b.scrollHeight + 4); }catch(e){}
+    fr.style.height = h + 'px'; sc.style.transform = 'scale(' + k + ')'; sc.style.width = '794px'; vp.style.height = Math.ceil(h * k) + 'px'; }
+  fr.onload = fit; fr.srcdoc = d.html || '<p style="font-family:sans-serif;padding:20px">—</p>'; setTimeout(fit, 300); window.addEventListener('resize', fit);
+  document.getElementById('zm').onclick = function(){ zoom = !zoom; vp.style.overflowX = zoom ? 'auto' : 'hidden'; fit(); };
+  function upd(){ var v = (document.querySelector('input[name=dc]:checked') || {}).value; document.querySelectorAll('#dec label').forEach(function(l){ l.classList.toggle('on', l.querySelector('input').checked); });
+    document.getElementById('nreq').textContent = (v === 'Approved' || v === 'Agree') ? '(ບໍ່ບັງຄັບ / optional)' : '(ຕ້ອງໃສ່ / required)'; }
+  document.querySelectorAll('input[name=dc]').forEach(function(i){ i.onchange = upd; }); upd();
+  pad(document.getElementById('cv'));
+  document.getElementById('cl').onclick = function(){ pad(document.getElementById('cv'), true); };
+  document.getElementById('go').onclick = submit;
+}
+var ST = [], INK = 0;
+function pad(cv, clear){
+  var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); ST = []; INK = 0;
+  if(clear) return;
+  c.strokeStyle = '#0b1f3a'; c.lineWidth = 2.6; c.lineCap = 'round'; c.lineJoin = 'round';
+  var down = false, last = null;
+  function pt(e){ var b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * cv.width / b.width, (e.clientY - b.top) * cv.height / b.height]; }
+  cv.addEventListener('pointerdown', function(e){ var er = document.getElementById('er'); if(er) er.textContent = ''; down = true; last = pt(e); ST.push([last]); try{ cv.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); });
+  cv.addEventListener('pointermove', function(e){ if(!down) return; var p = pt(e), d = Math.abs(p[0] - last[0]) + Math.abs(p[1] - last[1]); if(d < 1.5) return;
+    var c2 = cv.getContext('2d'); c2.strokeStyle = '#0b1f3a'; c2.lineWidth = 2.6; c2.lineCap = 'round'; c2.beginPath(); c2.moveTo(last[0], last[1]); c2.lineTo(p[0], p[1]); c2.stroke(); INK += d; last = p; ST[ST.length - 1].push(p); e.preventDefault(); });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(n){ cv.addEventListener(n, function(){ down = false; }); });
+}
+function pathD(){ return ST.filter(function(s){ return s.length; }).map(function(s){ return s.map(function(p, i){ return (i ? 'L' : 'M') + Math.round(p[0]) + ' ' + Math.round(p[1]); }).join('') + (s.length === 1 ? 'l0.1 0' : ''); }).join(''); }
+function submit(){
+  var er = document.getElementById('er'), v = (document.querySelector('input[name=dc]:checked') || {}).value, note = document.getElementById('nt').value.trim(), nm = document.getElementById('nm').value.trim();
+  er.textContent = '';
+  if(v !== 'Approved' && v !== 'Agree' && !note){ er.textContent = 'ກະລຸນາໃສ່ເງື່ອນໄຂ / ເຫດຜົນ — Please enter the conditions / reason'; return; }
+  if(!nm){ er.textContent = 'ກະລຸນາໃສ່ຊື່ — Please enter your name'; return; }
+  if(INK < 40){ er.textContent = 'ກະລຸນາເຊັນໃນກອບ — Please sign in the box'; return; }
+  if(!document.getElementById('ok').checked){ er.textContent = 'ກະລຸນາຕິກຢືນຢັນ — Please tick the confirmation'; return; }
+  var b = document.getElementById('go'); b.disabled = true; b.textContent = '⏳ ກຳລັງສົ່ງ… / Sending…';
+  google.script.run.withSuccessHandler(function(r){
+    if(r && r.ok){
+      var good = r.decision === 'Approved' || r.decision === 'Agree' || r.decision === 'Conditional';
+      A.innerHTML = brand(DOC.company) + '<div class="center"><div class="big">' + (good ? '✅' : '✖') + '</div><h2>ຂອບໃຈ — ບັນທຶກແລ້ວ</h2><div class="muted">Thank you — recorded.<br><br>' + esc(DOC.title) + ' · <b>' + esc(DOC.docNo) + '</b><br>' + esc(d8(r.at)) + '<br><br>ປິດໜ້ານີ້ໄດ້ເລີຍ. / You can close this page.</div></div>';
+    } else if(r && r.why === 'form'){ b.disabled = false; b.textContent = '✓ ສົ່ງ / Submit'; er.textContent = 'ຂໍ້ມູນບໍ່ຄົບ — please check: ' + (r.msg || ''); }
+    else stop(r ? r.why : 'error', DOC);
+  }).withFailureHandler(function(){ b.disabled = false; b.textContent = '✓ ສົ່ງ / Submit'; er.textContent = 'ສົ່ງບໍ່ສຳເລັດ — ກວດອິນເຕີເນັດ ແລ້ວລອງໃໝ່ / Could not send — check the internet and try again'; })
+    .signSubmit(SID, TOK, {decision:v, note:note, name:nm, d:pathD(), ua:navigator.userAgent});
+}
+google.script.run.withSuccessHandler(show).withFailureHandler(function(){ stop('error'); }).signLoad(SID, TOK);
+</script>
+</body></html>

@@ -1,4 +1,4 @@
-# KGS IT System — ຕັ້ງຄ່າ Supabase + Google Sheet (ເຮັດຄັ້ງດຽວ) · r17
+# KGS IT System — ຕັ້ງຄ່າ Supabase + Google Sheet (ເຮັດຄັ້ງດຽວ) · r17 (ອັບເດດ r41)
 
 ແບບດຽວກັບລະບົບ HR Training: ຂໍ້ມູນຫຼັກຢູ່ Supabase ແລະ Google Sheet ເຮັດວຽກຄູ່ກັນ. ໃຊ້ເວລາປະມານ 20–30 ນາທີ.
 
@@ -17,6 +17,8 @@
 | `KGS_Supabase_SETUP.sql` | Supabase › SQL Editor |
 | `Code.gs` | Google Sheet › Apps Script |
 | `Form.html` | Google Sheet › Apps Script (ໄຟລ໌ HTML ຊື່ `Form`) |
+| `Sign.html` | Google Sheet › Apps Script (ໄຟລ໌ HTML ຊື່ `Sign`) — ໜ້າເຊັນເອກະສານ (r41) |
+| `KGS_Supabase_SIGN_r41.sql` | Supabase › SQL Editor — ແລ່ນເທື່ອດຽວ ຖ້າເຄີຍຕັ້ງຄ່າກ່ອນ r41 |
 
 > ⛔ ຫ້າມໃຊ້ **secret / service_role key** ແລະ **Database password** ຢູ່ບ່ອນໃດເລີຍ, ລວມທັງບໍ່ສົ່ງໃນແຊັດ.
 
@@ -160,6 +162,16 @@ on conflict (user_id) do update set role = excluded.role;
 
 ## ປ່ຽນແປງ
 
+- **r41 · Code.gs v2.2 (21/12/2026) — ລິ້ງໃຫ້ເຊັນເອກະສານ.** ເຮັດ 3 ຂັ້ນ ຄັ້ງດຽວ:
+  1. **Supabase:** SQL Editor → New query → ວາງ `KGS_Supabase_SIGN_r41.sql` → Run. ແຖວສຸດທ້າຍຕ້ອງສະແດງ `intake` ແລະ `signResp`.
+     (ໃຫ້ user Sheet ເພີ່ມຄຳຕອບການເຊັນໄດ້ ແຕ່ແກ້ ຫຼື ລົບຫຍັງບໍ່ໄດ້.)
+  2. **Apps Script:** ວາງ `Code.gs` ໃໝ່ທັບທັງໝົດ → ກົດ ＋ → HTML → ຕັ້ງຊື່ `Sign` (S ໃຫຍ່) → ວາງ `Sign.html` → Save.
+  3. **Deploy:** Deploy → Manage deployments → ✏ → Version: **New version** → Deploy. URL ເດີມ, QR ເກົ່າໃຊ້ໄດ້ຄືເກົ່າ.
+  - ທົດສອບ: ໃນລະບົບ ເປີດໃບສະເໜີຂາຍ → ຊ່ອງ CEO → 📨 ສົ່ງລິ້ງ → ເປີດລິ້ງໃນໂທລະສັບ. ຖ້າຂຶ້ນ "ລະບົບຍັງບໍ່ພ້ອມ" ແມ່ນ Sheet ຍັງບໍ່ເຊື່ອມ Supabase.
+  - ແຖບໃໝ່ `SignLog` ໃນ Sheet: ບັນທຶກທຸກການເຊັນ (ເວລາ, ເອກະສານ, ຜູ້ເຊັນ, ຄຳຕັດສິນ). ຮູບລາຍເຊັນ ແລະ ລິ້ງ ບໍ່ສະແດງໃນ Sheet.
+
+- **Form.html v2.2 (10/12/2026):** ຟອມ QR ສະແດງໂລໂກ້ແບບເຄື່ອນໄຫວ (ຫົວໃຈເຕັ້ນ) ຄືກັນກັບໃນລະບົບ ແລະ ໃຫຍ່ຂຶ້ນ (64px). `Code.gs` ບໍ່ປ່ຽນ.
+  - ອັບເດດ: Apps Script → ເປີດ `Form.html` → ວາງອັນໃໝ່ທັບທັງໝົດ → Save → Deploy → Manage deployments → ✏ → **New version** → Deploy. URL ເດີມ, ບໍ່ຕ້ອງພິມ QR ໃໝ່.
 - **v2.1 (09/12/2026):** `Code.gs` ອັບເດດ.
   - ລາຍການທີ່ "ຍົກເລີກ" ໃນລະບົບ ບໍ່ສະແດງໃນ Sheet.
   - ບໍ່ສ້າງແຖບປະຫວັດການແກ້ໄຂ (auditLog). ປະຫວັດຍັງເກັບໃນ Supabase ແລະ ໃນ Backup ລາຍວັນ.
