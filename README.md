@@ -1,4 +1,4 @@
-# KGS IT System (r41b · 2026.12.21)
+# KGS IT System (r43 · 2026.12.22)
 
 Single-file IT management app for KGS (Khammany General Service), used by the IT Officer.
 
@@ -9,7 +9,20 @@ Single-file IT management app for KGS (Khammany General Service), used by the IT
   - `KGS_Supabase_SETUP.sql`: database, security and history.
   - `Code.gs` + `Form.html` + `Sign.html`: Google Apps Script for the QR form, the signing-link page, a readable copy of every module, and a daily Drive backup.
   - `KGS_Supabase_SIGN_r41.sql`: run once if Supabase was set up before r41 (lets the Sheet user add signing answers).
+  - `KGS_Supabase_PHOTOS_r43.sql`: run once to create the private photo bucket `kgs-photos` (r43).
+- `apple-touch-icon.png`: app icon for the iPad / iPhone Home Screen. Keep it next to `index.html`.
 - `faceid/`: face-api.js (MIT licence) and model weights. This folder must stay next to `index.html`.
+
+## r43 changes
+- **Photo evidence in Supabase Storage.** Full-size photos on handover / disposal forms are kept in a private bucket `kgs-photos`; the browser keeps only small thumbnails (about 5 KB each), so its 5 MB storage no longer fills up with photos.
+  - Old photos move to Storage automatically. Full photos are cached on each device (IndexedDB) for viewing and printing offline; printing warns when only a thumbnail is on the device.
+  - Settings › Backend › card "ຮູບຫຼັກຖານ": counts (in Storage / waiting / still in browser), "Move / sync now", and "⬇ Download all photos (zip)" for the monthly / year-end backup (JSON and Drive backups keep thumbnails only).
+  - Needs, once: `Backend/KGS_Supabase_PHOTOS_r43.sql` in Supabase › SQL Editor, then "Check again" in the card. Until then photos stay in the browser as before.
+  - Only app users (officer) can view or add photos; nobody can delete them; the Google Sheet user has no access.
+- **Day mode:** the KPI Dashboard insight row and the legend under the charts are readable over the Earth / dark background.
+
+## r41c changes
+- **App icon on iPad / iPhone:** "Add to Home Screen" now shows the KGS IT System logo instead of a plain letter (new file `apple-touch-icon.png`). A Home Screen icon added before r41c keeps the old look until it is removed and added again.
 
 ## r41b changes
 - **Sale record FRM-DSC: new tick "asset sticker and KGS labels (QR) removed before handover"** (editor tab 2, section 2; printed in section 2).

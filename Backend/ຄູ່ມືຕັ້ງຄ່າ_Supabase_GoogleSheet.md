@@ -153,6 +153,7 @@ on conflict (user_id) do update set role = excluded.role;
 | ໃນ Sheet ກົດ KGS IT → ກວດສະຖານະ ແລ້ວມີບັນຫາ | ເບິ່ງ "ບັນຫາລ່າສຸດ" ໃນແຖບ `Config` |
 | ແກ້ `Code.gs` ພາຍຫຼັງ | Deploy → Manage deployments → ✏ → Version: **New version** → Deploy. URL ເດີມ, ບໍ່ຕ້ອງພິມ QR ໃໝ່ |
 | Supabase pause (Free plan, ບໍ່ມີຄົນໃຊ້ 7 ມື້) | ເຂົ້າ Supabase ກົດ Restore. ຂໍ້ມູນບໍ່ຫາຍ |
+| ກາດຮູບຫຼັກຖານຂຶ້ນ "ຍັງບໍ່ໄດ້ຕັ້ງ Storage" | ຣັນ `KGS_Supabase_PHOTOS_r43.sql` ແລ້ວກົດ ກວດອີກຄັ້ງ |
 
 ## ຂໍ້ຄວນລະວັງ
 
@@ -161,6 +162,15 @@ on conflict (user_id) do update set role = excluded.role;
 - ຢ່າລຶບ ຫຼື ຈັດລຽງແຖວໃນແຖບ `Intake`.
 
 ## ປ່ຽນແປງ
+
+- **r43 (22/12/2026) — ຮູບຫຼັກຖານເກັບໃນ Supabase Storage.** ເຮັດຄັ້ງດຽວ, ບໍ່ຕ້ອງແກ້ Google Sheet ຫຼື Apps Script:
+  1. **Supabase:** SQL Editor → New query → ວາງ `KGS_Supabase_PHOTOS_r43.sql` → Run. ແຖວທ້າຍຕ້ອງສະແດງ `kgs-photos` (public = false) ແລະ 3 policy: `kgs_photos_read`, `kgs_photos_insert`, `kgs_photos_update`.
+  2. **ໃນລະບົບ:** Settings → Backend → ກາດ **ຮູບຫຼັກຖານ** → ກົດ **ກວດອີກຄັ້ງ**. ຕ້ອງຂຶ້ນ "ໃຊ້ງານແລ້ວ". ຮູບເກົ່າຈະຍ້າຍເຂົ້າ Storage ເອງ (ຫຼື ກົດ ⬆ ຍ້າຍ / ຊິງຄ໌ຮູບດຽວນີ້).
+  - bucket ເປັນແບບ **ສ່ວນຕົວ**: ເປີດຮູບໄດ້ສະເພາະບັນຊີ officer ທີ່ເຂົ້າລະບົບແລ້ວ. ບໍ່ມີໃຜລຶບຮູບໄດ້ (ເກັບເປັນຫຼັກຖານ). user Sheet ເບິ່ງບໍ່ໄດ້.
+  - ໃນ browser ເກັບແຕ່ຮູບນ້ອຍ (≈5–10 KB/ຮູບ). ຮູບເຕັມທີ່ເຄີຍເປີດແລ້ວ ເກັບໄວ້ໃນເຄື່ອງ (IndexedDB) ເພື່ອເບິ່ງ ແລະ ພິມຕອນບໍ່ມີເນັດ.
+  - **Backup:** Backup JSON ແລະ Backup ລາຍວັນໃນ Google Drive ມີແຕ່ຮູບນ້ອຍ. ຕອນສຳຮອງປະຈຳເດືອນ / ປິດປີ ໃຫ້ກົດ **⬇ ດາວໂຫຼດຮູບທັງໝົດ (zip)** ໃນກາດຮູບຫຼັກຖານ ແລ້ວເກັບໄວ້ Synology ນຳ.
+  - ປິດປີ (Settings → ປິດປີ) ລ້າງລາຍການຮູບໃນລະບົບ ແຕ່ຮູບເຕັມຍັງຢູ່ໃນ Storage.
+  - ພື້ນທີ່ Storage ຟຣີ 1 GB (ກວດເມື່ອ 18/12/2026). ກວດໄດ້ທີ່ Supabase → Storage → kgs-photos.
 
 - **r41 · Code.gs v2.2 (21/12/2026) — ລິ້ງໃຫ້ເຊັນເອກະສານ.** ເຮັດ 3 ຂັ້ນ ຄັ້ງດຽວ:
   1. **Supabase:** SQL Editor → New query → ວາງ `KGS_Supabase_SIGN_r41.sql` → Run. ແຖວສຸດທ້າຍຕ້ອງສະແດງ `intake` ແລະ `signResp`.
