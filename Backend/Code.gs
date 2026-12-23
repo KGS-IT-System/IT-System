@@ -12,8 +12,25 @@
 /* v2.2 (2026-12-21, app r41): signing page — a one-time link (?sign=<id>&t=<token>) shows the document; the signer signs
    with a finger and approves / rejects. The answer goes to Supabase (collection signResp) and a short line to the tab
    "SignLog". Needs Sign.html (file name "Sign") and the SQL file KGS_Supabase_SIGN_r41.sql (lets the Sheet user add signResp). */
+/* v2.3 (2026-12-23): KGS font rule in every tab — any cell with Lao text = Phetsarath, everything else (English, numbers, IDs) = Times New Roman.
+   A full sync (menu "ຊິງຄ໌ດຽວນີ້" or connecting Supabase) also refreshes tabs whose module is now empty (e.g. after moving to a new project).
+   v2.3.1: Apps Script stops a run after 6 minutes. Each run now works at most ~4 minutes; tabs not done yet are kept in
+   PENDING_TABS and finished by the next run (every 5 minutes, or press the menu again). Same for "ຈັດຟອນທຸກແຖບ". */
 var NO_MIRROR = ['auditLog', 'signReq', 'signResp'];
-var VER = '2.2', SHEET = 'Intake', CFG = 'Config', INDEX = 'ສາລະບານ', TZ_DEF = 'Asia/Vientiane';
+var FONT_LO = 'Phetsarath', FONT_EN = 'Times New Roman', LAO_RX = /[\u0E80-\u0EFF]/;
+function fontsFor_(vals){ return vals.map(function(r){ return r.map(function(c){ return LAO_RX.test(String(c == null ? '' : c)) ? FONT_LO : FONT_EN; }); }); }
+function fonts_(rg, vals){ try{ rg.setFontFamilies(fontsFor_(vals || rg.getDisplayValues())); }catch(e){} }
+function fontSheet_(sh){ try{ var r = sh.getLastRow(), c = sh.getLastColumn(); if(r && c) fonts_(sh.getRange(1, 1, r, c)); }catch(e){} }
+var BUDGET_MS = 240000;
+function fontAll(){
+  var t0 = Date.now(), all = SpreadsheetApp.getActiveSpreadsheet().getSheets(), done = 0, p = P_(), from = Number(p.getProperty('FONT_NEXT') || 0);
+  if(from >= all.length) from = 0;
+  for(var i = from; i < all.length; i++){ if(Date.now() - t0 > BUDGET_MS){ p.setProperty('FONT_NEXT', String(i)); break; } fontSheet_(all[i]); done++; }
+  var left = i < all.length;
+  if(!left) p.deleteProperty('FONT_NEXT');
+  try{ SpreadsheetApp.getUi().alert(left ? '⏳ ຈັດຟອນແລ້ວ ' + done + ' ແຖບ — ຍັງເຫຼືອ ' + (all.length - i) + ' ແຖບ. ກົດ "ຈັດຟອນທຸກແຖບ" ອີກຄັ້ງເພື່ອເຮັດຕໍ່.' : '✓ ຈັດຟອນແລ້ວທຸກແຖບ (ລາວ = Phetsarath · ອັງກິດ = Times New Roman)'); }catch(e){}
+}
+var VER = '2.3.1', SHEET = 'Intake', CFG = 'Config', INDEX = 'ສາລະບານ', TZ_DEF = 'Asia/Vientiane';
 var HEAD = ['Timestamp','RefNo','ReceivedDate','EmpCode','Category','Description','Urgency','Location','Status','Supabase'];
 var CATS = ['Job365','ລົງທະບຽນ / ຖອນສິດພະນັກງານ','ບັນຊີ / ອີເມວ / ລະຫັດ (ຊ່ວຍຕັ້ງຄ່າ)','ຊອບແວ / ແອັບ ວິທີໃຊ້','ເອກະສານ / ຂໍ້ມູນ / ລາຍງານ','ຊ່ວຍເລື່ອງເນັດທົ່ວໄປ','ພັດທະນາລະບົບ / ແອັບ','ຄອມ / ອຸປະກອນມີບັນຫາ','ອື່ນໆ'];
 var URG = ['Low','Medium','High'];
@@ -32,6 +49,7 @@ function onOpen(){
     .addItem('ຊິງຄ໌ດຽວນີ້', 'syncNow')
     .addItem('ສຳຮອງດຽວນີ້ (.json → Drive)', 'backupNow')
     .addItem('ກວດສະຖານະ', 'showStatus')
+    .addItem('ຈັດຟອນທຸກແຖບ (ລາວ / ອັງກິດ)', 'fontAll')
     .addSeparator()
     .addItem('ຕັດການເຊື່ອມ Supabase', 'disconnectSupabase')
     .addToUi();
@@ -42,7 +60,7 @@ function setup(){
   var sh = ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);
   if(sh.getLastRow() === 0){ sh.appendRow(HEAD); }
   else if(String(sh.getRange(1, HEAD.length).getValue()) !== 'Supabase'){ sh.getRange(1, HEAD.length).setValue('Supabase'); }
-  sh.setFrozenRows(1); sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold');
+  sh.setFrozenRows(1); sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold'); fontSheet_(sh);
   var key = P_().getProperty('PULL_KEY');
   if(!key){ key = Utilities.getUuid().replace(/-/g,'').slice(0,24); P_().setProperty('PULL_KEY', key); }
   writeConfig_();
@@ -61,7 +79,7 @@ function writeConfig_(){
     ['ບັນຫາລ່າສຸດ', p.getProperty('LAST_ERROR') || '—'],
     ['ໝາຍເຫດ', 'ຢ່າແຊຣ໌ Sheet ນີ້ ແລະ Pull Key. ແຖບຂໍ້ມູນແຕ່ລະໂມດູນເປັນສຳເນົາອ່ານຢ່າງດຽວ — ແກ້ໄຂໃນລະບົບ KGS IT ເທົ່ານັ້ນ.']
   ];
-  cf.clear(); cf.getRange(1, 1, rows.length, 2).setValues(rows);
+  cf.clear(); cf.getRange(1, 1, rows.length, 2).setValues(rows); fonts_(cf.getRange(1, 1, rows.length, 2), rows);
   cf.getRange(1, 1, 1, 2).setFontWeight('bold'); cf.setColumnWidth(1, 240); cf.setColumnWidth(2, 520);
 }
 
@@ -96,7 +114,7 @@ function submit(rec){
     try{ mx = Math.max(mx, sbMaxRef_(pre)); }catch(e){}            /* also count Inbox items added inside the app */
     ref = pre + ('00' + (mx+1)).slice(-3);
     sh.appendRow([now, ref, Utilities.formatDate(now, tz_(), 'yyyy-MM-dd'), code, cat, desc, urg, loc, 'ໃໝ່', '']);
-    row = sh.getLastRow();
+    row = sh.getLastRow(); fonts_(sh.getRange(row, 1, 1, HEAD.length));
   } finally { lock.releaseLock(); }
   try{ pushIntake_(); }catch(e){}                                 /* goes to Supabase now; if it fails the 5-minute job retries */
   return {refNo:ref};
@@ -220,12 +238,13 @@ function pushIntake_(){
 function syncJob(){ try{ syncCore_(false); }catch(e){ P_().setProperty('LAST_ERROR', now_() + ' — ' + e.message); } }
 function syncNow(){
   var ui = SpreadsheetApp.getUi();
-  try{ var r = syncCore_(true); writeConfig_(); ui.alert('✓ ຊິງຄ໌ແລ້ວ\nສົ່ງ Inbox ຂຶ້ນ: ' + r.pushed + '\nອັບເດດແຖບ: ' + (r.tabs.join(', ') || '—')); }
+  try{ var r = syncCore_(true); writeConfig_(); ui.alert((r.left ? '⏳ ຊິງຄ໌ແລ້ວບາງສ່ວນ — ຍັງເຫຼືອ ' + r.left + ' ແຖບ. ກົດ "ຊິງຄ໌ດຽວນີ້" ອີກຄັ້ງ (ຫຼື ລໍຖ້າ 5 ນາທີ ລະບົບເຮັດຕໍ່ເອງ).' : '✓ ຊິງຄ໌ແລ້ວ') + '\nສົ່ງ Inbox ຂຶ້ນ: ' + r.pushed + '\nອັບເດດແຖບ: ' + (r.tabs.length || '—')); }
   catch(e){ P_().setProperty('LAST_ERROR', now_() + ' — ' + e.message); writeConfig_(); ui.alert('⚠ ' + e.message); }
 }
 function syncCore_(full){
-  var lock = LockService.getScriptLock(); if(!lock.tryLock(25000)) return {pushed:0, tabs:[]};
+  var t0 = Date.now(), lock = LockService.getScriptLock(); if(!lock.tryLock(25000)) return {pushed:0, tabs:[]};
   try{
+    try{ var ih = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET); if(ih) fontSheet_(ih); }catch(e){}
     var p = P_(), pushed = pushIntake_(), since = full ? '' : (p.getProperty('SINCE') || ''), from = since ? new Date(new Date(since).getTime() - 120000).toISOString() : '';
     var changed = {}, maxTs = since, off = 0, page;
     do{
@@ -234,11 +253,16 @@ function syncCore_(full){
       off += 1000;
     } while(page.length === 1000);
     var meta = loadMeta_(changed['_meta'] || full), tabs = [];
-    Object.keys(changed).filter(function(c){ return c.charAt(0) !== '_' && NO_MIRROR.indexOf(c) < 0; }).sort().forEach(function(c){ writeTab_(c, meta); tabs.push(c); });
+    var pend = []; try{ pend = JSON.parse(p.getProperty('PENDING_TABS') || '[]'); }catch(e){}                     /* v2.3.1: finish what the last run left, first */
+    if(full && !pend.length) Object.keys(p.getProperties()).forEach(function(k){ if(k.indexOf('TAB_') === 0) changed[k.slice(4)] = 1; });   /* v2.3: also clear tabs of modules that are now empty */
+    var ok_ = function(c){ return c.charAt(0) !== '_' && NO_MIRROR.indexOf(c) < 0; }, todo = pend.filter(ok_), left = [];
+    Object.keys(changed).filter(ok_).sort().forEach(function(c){ if(todo.indexOf(c) < 0) todo.push(c); });
+    todo.forEach(function(c){ if(left.length || Date.now() - t0 > BUDGET_MS){ left.push(c); return; } writeTab_(c, meta); tabs.push(c); });
+    if(left.length) p.setProperty('PENDING_TABS', JSON.stringify(left)); else p.deleteProperty('PENDING_TABS');
     if(tabs.length || full) writeIndex_(meta);
     if(maxTs) p.setProperty('SINCE', maxTs);
     p.setProperty('LAST_SYNC', now_()); p.deleteProperty('LAST_ERROR');
-    return {pushed:pushed, tabs:tabs};
+    return {pushed:pushed, tabs:tabs, left:left.length};
   } finally { lock.releaseLock(); }
 }
 function loadMeta_(refresh){
@@ -278,7 +302,7 @@ function writeTab_(coll, meta){
   var sh = tabFor_(coll, mod.title ? mod.title : coll);
   sh.clear(); sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).forEach(function(x){ x.remove(); });
   var all = [head].concat(vals);
-  var rg = sh.getRange(1, 1, all.length, head.length); rg.setNumberFormat('@'); rg.setValues(all);
+  var rg = sh.getRange(1, 1, all.length, head.length); rg.setNumberFormat('@'); rg.setValues(all); fonts_(rg, all);
   sh.getRange(1, 1, 1, head.length).setFontWeight('bold').setBackground('#0b2a4a').setFontColor('#ffffff');
   sh.setFrozenRows(1);
   var pr = sh.protect(); pr.setDescription('ສຳເນົາຈາກ Supabase — ແກ້ໄຂໃນລະບົບ KGS IT'); pr.setWarningOnly(true);
@@ -293,6 +317,7 @@ function writeIndex_(meta){
   });
   sh.clear(); sh.getRange(1, 1, rows.length, 4).setValues(rows); sh.getRange(1, 1, 1, 4).setFontWeight('bold');
   sh.getRange(rows.length + 2, 1, 1, 2).setValues([['ອັບເດດ', now_() + ' · ທຸກແຖບເປັນສຳເນົາອ່ານຢ່າງດຽວ — ແກ້ໄຂໃນລະບົບ KGS IT']]);
+  fontSheet_(sh);
   sh.setFrozenRows(1);
 }
 
@@ -387,6 +412,7 @@ function logSign_(at, q, id, name, dec, note){
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(SIGN_LOG);
   if(!sh){ sh = ss.insertSheet(SIGN_LOG); sh.appendRow(SIGN_HEAD); sh.setFrozenRows(1); sh.getRange(1, 1, 1, SIGN_HEAD.length).setFontWeight('bold'); }
   sh.appendRow([new Date(at), id, clean_(q.form, 40), clean_(q.docNo, 40), clean_(q.slotEn, 40), clean_(name, 80), dec, clean_(note, 300)]);
+  fontSheet_(sh);
 }
 function txt_(s, max){ return String(s == null ? '' : s).replace(/[\u0000-\u0009\u000b-\u001f<>]+/g, ' ').trim().slice(0, max); }
 

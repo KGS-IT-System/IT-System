@@ -1,4 +1,4 @@
-# KGS IT System (r43 · 2026.12.22)
+# KGS IT System (r43c · 2026.12.23)
 
 Single-file IT management app for KGS (Khammany General Service), used by the IT Officer.
 
@@ -12,6 +12,14 @@ Single-file IT management app for KGS (Khammany General Service), used by the IT
   - `KGS_Supabase_PHOTOS_r43.sql`: run once to create the private photo bucket `kgs-photos` (r43).
 - `apple-touch-icon.png`: app icon for the iPad / iPhone Home Screen. Keep it next to `index.html`.
 - `faceid/`: face-api.js (MIT licence) and model weights. This folder must stay next to `index.html`.
+
+## r43c changes
+- **KPI pass line = 90% of target.** A KPI passes when the result reaches 90% of its target (for "lower is better": target ÷ 0.9; a target of 0 allows 1). Uptime uses the same rule.
+  - Three colours: green = target reached, amber = passed (≥ 90%) but below target, red = below 90%. Shown in the heatmap, result bars and legend; each row shows "ຜ່ານ ≥ X".
+  - The insight row counts KPIs that passed the 90% line but have not reached target ("ຕິດຕາມ").
+- **iPad / Safari logo:** the rings of the animated logo now rotate around the centre.
+- **Supabase → Sheet tab names:** changing the Supabase project now clears the cached sheet-name list, so tab names are sent again.
+- **Backend:** `Code.gs` v2.3.1 — every Sheet tab uses Phetsarath (Lao) / Times New Roman (English, numbers); long syncs continue on the next run instead of stopping at the time limit.
 
 ## r43 changes
 - **Photo evidence in Supabase Storage.** Full-size photos on handover / disposal forms are kept in a private bucket `kgs-photos`; the browser keeps only small thumbnails (about 5 KB each), so its 5 MB storage no longer fills up with photos.

@@ -163,6 +163,10 @@ on conflict (user_id) do update set role = excluded.role;
 
 ## ປ່ຽນແປງ
 
+- **Code.gs v2.3.1 (23/12/2026):** ແຕ່ລະຄັ້ງເຮັດວຽກບໍ່ເກີນ ~4 ນາທີ (Google ຢຸດທີ່ 6 ນາທີ). ແຖບທີ່ຍັງບໍ່ທັນ ຈະເຮັດຕໍ່ໃນຄັ້ງຕໍ່ໄປເອງ (ທຸກ 5 ນາທີ ຫຼື ກົດເມນູອີກຄັ້ງ).
+- **Code.gs v2.3 (23/12/2026) — ຟອນຕາມມາດຕະຖານ KGS ໃນທຸກແຖບ:** ຊ່ອງທີ່ມີພາສາລາວ = **Phetsarath**, ອັງກິດ / ຕົວເລກ / ລະຫັດ = **Times New Roman**. ການຊິງຄ໌ເຕັມ (ຊິງຄ໌ດຽວນີ້ / ເຊື່ອມ Supabase) ລ້າງແຖບຂອງໂມດູນທີ່ບໍ່ມີຂໍ້ມູນແລ້ວນຳ. ເມນູໃໝ່: KGS IT › ຈັດຟອນທຸກແຖບ.
+  - ອັບເດດ: Apps Script → ວາງ `Code.gs` ໃໝ່ທັບທັງໝົດ → Save → Deploy → Manage deployments → ✏ → **New version** → Deploy.
+
 - **r43 (22/12/2026) — ຮູບຫຼັກຖານເກັບໃນ Supabase Storage.** ເຮັດຄັ້ງດຽວ, ບໍ່ຕ້ອງແກ້ Google Sheet ຫຼື Apps Script:
   1. **Supabase:** SQL Editor → New query → ວາງ `KGS_Supabase_PHOTOS_r43.sql` → Run. ແຖວທ້າຍຕ້ອງສະແດງ `kgs-photos` (public = false) ແລະ 3 policy: `kgs_photos_read`, `kgs_photos_insert`, `kgs_photos_update`.
   2. **ໃນລະບົບ:** Settings → Backend → ກາດ **ຮູບຫຼັກຖານ** → ກົດ **ກວດອີກຄັ້ງ**. ຕ້ອງຂຶ້ນ "ໃຊ້ງານແລ້ວ". ຮູບເກົ່າຈະຍ້າຍເຂົ້າ Storage ເອງ (ຫຼື ກົດ ⬆ ຍ້າຍ / ຊິງຄ໌ຮູບດຽວນີ້).
