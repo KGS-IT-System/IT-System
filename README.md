@@ -1,4 +1,4 @@
-# KGS IT System (r44 · 2026.12.23)
+# KGS IT System (r45 · 2026.12.24)
 
 Single-file IT management app for KGS (Khammany General Service), used by the IT Officer.
 
@@ -12,6 +12,15 @@ Single-file IT management app for KGS (Khammany General Service), used by the IT
   - `KGS_Supabase_PHOTOS_r43.sql`: run once to create the private photo bucket `kgs-photos` (r43).
 - `apple-touch-icon.png`: app icon for the iPad / iPhone Home Screen. Keep it next to `index.html`.
 - `faceid/`: face-api.js (MIT licence) and model weights. This folder must stay next to `index.html`.
+
+## r45 changes
+- **Quick add file** (Settings › DATA › 📥 Quick add): a small JSON file `kgs-quick-*.json`, prepared by Claude from what the IT Officer says in chat, adds records to any page in one go (ink, issues, backups, support, AI usage, handovers, CAPA …).
+  - A preview lists every line with its page and fields before anything is saved.
+  - Adds only: nothing is overwritten or deleted. Records already in the app are skipped, so loading the same file twice is safe.
+  - Lines with a bad date or number are shown ✗ and not saved; unknown fields are skipped with ⚠.
+  - Running numbers (INK-2026-…, IT-ISS-…, SUP-…) and default values come from each page, continuing from the last number.
+  - A backup file chosen by mistake is refused (use ⬆ Restore for backups).
+- The backup reminder bar no longer covers the Save button of an open form.
 
 ## r44 changes
 - **Printer ink / toner tracking** (two new pages after Accessories Stock):
