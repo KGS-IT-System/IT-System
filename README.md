@@ -1,4 +1,4 @@
-# KGS IT System (r43c · 2026.12.23)
+# KGS IT System (r44 · 2026.12.23)
 
 Single-file IT management app for KGS (Khammany General Service), used by the IT Officer.
 
@@ -12,6 +12,13 @@ Single-file IT management app for KGS (Khammany General Service), used by the IT
   - `KGS_Supabase_PHOTOS_r43.sql`: run once to create the private photo bucket `kgs-photos` (r43).
 - `apple-touch-icon.png`: app icon for the iPad / iPhone Home Screen. Keep it next to `index.html`.
 - `faceid/`: face-api.js (MIT licence) and model weights. This folder must stay next to `index.html`.
+
+## r44 changes
+- **Printer ink / toner tracking** (two new pages after Accessories Stock):
+  - **Ink & Toner**: one row per ink code per branch, with opening stock, minimum and last price. The app works out what is in stock (opening + received − used from IT stock): OK / Low / Out. Low or out of stock shows in the Dashboard to-do list.
+  - **Ink Change Log**: every ink change (printer, ink code, colour, qty, where the ink came from — IT stock / bought by department / supplier service, who changed it, department, price) and every purchase received into IT stock. Ink taken from IT stock is not counted as a second cost.
+  - Picking a printer shows printers only and fills branch and department. The suggested ink codes are a help only; check the code on the bottle or box.
+- **English mode**: the remaining Lao text is translated (side menu, backup reminder, page descriptions, Risk / Maintenance / Safety forms, KPI calculation notes and heat-map hover). Half-translated words such as "None Asset ID" are fixed. "Waiting for IMS" notes are removed from the KPI, Employee, Support and QR pages.
 
 ## r43c changes
 - **KPI pass line = 90% of target.** A KPI passes when the result reaches 90% of its target (for "lower is better": target ÷ 0.9; a target of 0 allows 1). Uptime uses the same rule.
