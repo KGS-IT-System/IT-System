@@ -1,4 +1,4 @@
-# KGS IT System (r45 · 2026.12.24)
+# KGS IT System (r47 · 2026.12.25)
 
 Single-file IT management app for KGS (Khammany General Service), used by the IT Officer.
 
@@ -12,6 +12,26 @@ Single-file IT management app for KGS (Khammany General Service), used by the IT
   - `KGS_Supabase_PHOTOS_r43.sql`: run once to create the private photo bucket `kgs-photos` (r43).
 - `apple-touch-icon.png`: app icon for the iPad / iPhone Home Screen. Keep it next to `index.html`.
 - `faceid/`: face-api.js (MIT licence) and model weights. This folder must stay next to `index.html`.
+
+## r47 changes
+- **Uptime (IT-KPI-01) from the Issue Log.** New field "system down (minutes)", used only when a whole branch could not work; the ✓ quick close asks for it.
+  - (minutes of the month − downtime) ÷ minutes of the month × 100, 24 hours a day, starting January 2027. Earlier months keep the KPI file values.
+  - A month with no recorded downtime shows 100 %, so every outage must be recorded.
+  - From 2027 uptime passes only at its full target (99 %). The other KPIs keep the 90 %-of-target rule.
+- **Menu:** Evidence Folder Index and Pre-Audit Checklist are hidden. The menu search still finds them; Settings › Extras shows them again. No data is removed.
+- "Lock a year" has its icon in Settings.
+
+## r46 changes
+- **Network** page with four tabs: Internet lines (provider, package, monthly fee, contract end), Network costs, Change log (password / firmware / configuration), Wi-Fi networks. Wi-Fi and device passwords are never stored; only the date of the last change.
+  - Management IP and Firmware fields for network devices in the IT Asset Register.
+  - Dashboard to-do for contracts ending, internet bills not recorded and Wi-Fi passwords due.
+- **IT cost summary** page: equipment, repairs, ink, network and licences in one place. Yearly budget, monthly / running chart, share by category and branch, largest items, payments due in 60 days, year by year, A4 report and CSV. Licence pages have a price field.
+- **Lock a year** (Settings › DATA): downloads a full backup, then the finished records of that year are view-only. Unlocking needs a reason.
+  - Open issues and handovers that are not signed are not locked.
+  - The lock also applies to the ✓ quick close, Quick add and Excel import (locked rows are skipped).
+  - "Clear old data" only clears locked years older than the keep period (default: keep last year) and keeps their cost summary.
+- **Dates** show as day/month/year (24/12/2026) in every date box, with a Lao / English calendar.
+- The Quick add preview shows when the file is chosen from Settings. The login planet and stars move more slowly.
 
 ## r45 changes
 - **Quick add file** (Settings › DATA › 📥 Quick add): a small JSON file `kgs-quick-*.json`, prepared by Claude from what the IT Officer says in chat, adds records to any page in one go (ink, issues, backups, support, AI usage, handovers, CAPA …).
