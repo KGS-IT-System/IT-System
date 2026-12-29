@@ -1,4 +1,4 @@
-# KGS IT System (r47 · 2026.12.25)
+# KGS IT System (r48 · 2026.12.28)
 
 Single-file IT management app for KGS (Khammany General Service), used by the IT Officer.
 
@@ -12,6 +12,14 @@ Single-file IT management app for KGS (Khammany General Service), used by the IT
   - `KGS_Supabase_PHOTOS_r43.sql`: run once to create the private photo bucket `kgs-photos` (r43).
 - `apple-touch-icon.png`: app icon for the iPad / iPhone Home Screen. Keep it next to `index.html`.
 - `faceid/`: face-api.js (MIT licence) and model weights. This folder must stay next to `index.html`.
+
+## r48 changes
+- **Physical count per quarter** from 2027: Q1 every device, Q2–Q4 one third of the portable devices each. Results of each quarter are kept separately, with the actual count date. 2026 and earlier stay one count per year.
+  - A device that was not found shows red in the register and in Data quality, and is no longer marked as verified.
+- **KPI sources:** IT-KPI-05 also counts the Restore Test Record page; IT-KPI-06 is calculated from Access Requests; IT-KPI-07 is calculated per month from the check dates (a monthly item not checked counts as not passed). Values of earlier 2026 months do not change.
+- **Quick add** accepts several items with the same HO No.
+- **Software License Register** (Other software): account email and user fields. Passwords are never stored.
+- Draft marks removed before go-live.
 
 ## r47 changes
 - **Uptime (IT-KPI-01) from the Issue Log.** New field "system down (minutes)", used only when a whole branch could not work; the ✓ quick close asks for it.
