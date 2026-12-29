@@ -1,4 +1,4 @@
-# KGS IT System (r48 · 2026.12.28)
+# KGS IT System (r49 · 2026.12.29)
 
 Single-file IT management app for KGS (Khammany General Service), used by the IT Officer.
 
@@ -12,6 +12,13 @@ Single-file IT management app for KGS (Khammany General Service), used by the IT
   - `KGS_Supabase_PHOTOS_r43.sql`: run once to create the private photo bucket `kgs-photos` (r43).
 - `apple-touch-icon.png`: app icon for the iPad / iPhone Home Screen. Keep it next to `index.html`.
 - `faceid/`: face-api.js (MIT licence) and model weights. This folder must stay next to `index.html`.
+
+## r49 changes
+- **Scan form per device** (Backend v2.4: `Code.gs` + `Form.html`). Scanning a printer offers "ink changed", "ink empty" and "problem"; a PC or laptop shows a list of common problems; other devices keep the general form.
+  - The QR on the stickers does not change. The form looks up the kind of device by its Asset ID; only the Asset ID, the kind and the ink codes reach the page.
+  - Update an existing deployment: Deploy › Manage deployments › Edit › New version. Do not make a new deployment, because its URL is different.
+- **Inbox:** one button saves an ink change to the Ink Change Log. A warning shows when the same printer and colour was logged within 3 days.
+- The Asset ID of the scanned device is copied to the Support Log. Ink that IT must change shows on the Dashboard.
 
 ## r48 changes
 - **Physical count per quarter** from 2027: Q1 every device, Q2–Q4 one third of the portable devices each. Results of each quarter are kept separately, with the actual count date. 2026 and earlier stay one count per year.
