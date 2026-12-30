@@ -1,4 +1,4 @@
-# KGS IT System (r51 · 2026.12.30)
+# KGS IT System (r52 · 2026.12.30)
 
 Single-file IT management app for KGS (Khammany General Service), used by the IT Officer.
 
@@ -14,9 +14,14 @@ Single-file IT management app for KGS (Khammany General Service), used by the IT
 - `apple-touch-icon.png`: app icon for the iPad / iPhone Home Screen. Keep it next to `index.html`.
 - `faceid/`: face-api.js (MIT licence) and model weights. This folder must stay next to `index.html`.
 
+## r52 changes
+- **One sign-in page for everybody:** the IT user name opens everything; an e-mail is checked by Supabase and opens what its role allows (`viewer` = look only). No separate link is needed.
+  - The app now contains the project URL and the **publishable** key. That key is made to be public: the database rules (RLS) decide what each person may read or write. The secret / service_role key must never be added.
+  - Five wrong passwords for an e-mail: wait 1 minute, then longer each time. The CEO session keeps its own connection record, so the IT connection of a shared computer is not touched.
+
 ## r51 changes
 - **View-only account:** a person with the Supabase role `viewer` can open every page and detail, print and export. The app hides every change button and the database refuses every write from that role.
-  - Needs, once: create the user in Supabase, then run `Backend/KGS_Supabase_VIEWER_r51.sql`. The link for the device is made in Settings › Backend › View-only access. It holds no password.
+  - Needs, once: create the user in Supabase, then run `Backend/KGS_Supabase_VIEWER_r51.sql`.
 - **Top bar:** fits an iPad held sideways.
 
 ## r50 changes
