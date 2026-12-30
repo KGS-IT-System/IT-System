@@ -1,4 +1,4 @@
-# KGS IT System (r49 · 2026.12.29)
+# KGS IT System (r50 · 2026.12.30)
 
 Single-file IT management app for KGS (Khammany General Service), used by the IT Officer.
 
@@ -12,6 +12,10 @@ Single-file IT management app for KGS (Khammany General Service), used by the IT
   - `KGS_Supabase_PHOTOS_r43.sql`: run once to create the private photo bucket `kgs-photos` (r43).
 - `apple-touch-icon.png`: app icon for the iPad / iPhone Home Screen. Keep it next to `index.html`.
 - `faceid/`: face-api.js (MIT licence) and model weights. This folder must stay next to `index.html`.
+
+## r50 changes
+- **Software License Register:** two new tabs. Company email shows one row per address with its users and paid AI accounts. AI accounts shows one row per account with users, expiry and price. Other software shows the rest. Existing records are sorted into the tabs automatically.
+- **Tables:** the header row stays visible while the page scrolls, on PC, iPad and phone.
 
 ## r49 changes
 - **Scan form per device** (Backend v2.4: `Code.gs` + `Form.html`). Scanning a printer offers "ink changed", "ink empty" and "problem"; a PC or laptop shows a list of common problems; other devices keep the general form.
