@@ -1,4 +1,4 @@
-# KGS IT System (r52 · 2026.12.30)
+# KGS IT System (r53 · 2026.12.30)
 
 Single-file IT management app for KGS (Khammany General Service), used by the IT Officer.
 
@@ -13,6 +13,9 @@ Single-file IT management app for KGS (Khammany General Service), used by the IT
   - `KGS_Supabase_VIEWER_r51.sql`: run once to add a view-only user (r51). Fill in the e-mail first.
 - `apple-touch-icon.png`: app icon for the iPad / iPhone Home Screen. Keep it next to `index.html`.
 - `faceid/`: face-api.js (MIT licence) and model weights. This folder must stay next to `index.html`.
+
+## r53 changes
+- **Sign-in:** the part of the e-mail before `@` is enough. The full e-mail still works.
 
 ## r52 changes
 - **One sign-in page for everybody:** the IT user name opens everything; an e-mail is checked by Supabase and opens what its role allows (`viewer` = look only). No separate link is needed.
