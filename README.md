@@ -1,4 +1,4 @@
-# KGS IT System (r50 · 2026.12.30)
+# KGS IT System (r51 · 2026.12.30)
 
 Single-file IT management app for KGS (Khammany General Service), used by the IT Officer.
 
@@ -10,8 +10,14 @@ Single-file IT management app for KGS (Khammany General Service), used by the IT
   - `Code.gs` + `Form.html` + `Sign.html`: Google Apps Script for the QR form, the signing-link page, a readable copy of every module, and a daily Drive backup.
   - `KGS_Supabase_SIGN_r41.sql`: run once if Supabase was set up before r41 (lets the Sheet user add signing answers).
   - `KGS_Supabase_PHOTOS_r43.sql`: run once to create the private photo bucket `kgs-photos` (r43).
+  - `KGS_Supabase_VIEWER_r51.sql`: run once to add a view-only user (r51). Fill in the e-mail first.
 - `apple-touch-icon.png`: app icon for the iPad / iPhone Home Screen. Keep it next to `index.html`.
 - `faceid/`: face-api.js (MIT licence) and model weights. This folder must stay next to `index.html`.
+
+## r51 changes
+- **View-only account:** a person with the Supabase role `viewer` can open every page and detail, print and export. The app hides every change button and the database refuses every write from that role.
+  - Needs, once: create the user in Supabase, then run `Backend/KGS_Supabase_VIEWER_r51.sql`. The link for the device is made in Settings › Backend › View-only access. It holds no password.
+- **Top bar:** fits an iPad held sideways.
 
 ## r50 changes
 - **Software License Register:** two new tabs. Company email shows one row per address with its users and paid AI accounts. AI accounts shows one row per account with users, expiry and price. Other software shows the rest. Existing records are sorted into the tabs automatically.
