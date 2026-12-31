@@ -1,4 +1,4 @@
-# KGS IT System (r53 · 2026.12.30)
+# KGS IT System (r54 · 2026.12.30)
 
 Single-file IT management app for KGS (Khammany General Service), used by the IT Officer.
 
@@ -13,6 +13,10 @@ Single-file IT management app for KGS (Khammany General Service), used by the IT
   - `KGS_Supabase_VIEWER_r51.sql`: run once to add a view-only user (r51). Fill in the e-mail first.
 - `apple-touch-icon.png`: app icon for the iPad / iPhone Home Screen. Keep it next to `index.html`.
 - `faceid/`: face-api.js (MIT licence) and model weights. This folder must stay next to `index.html`.
+
+## r54 changes
+- **Documents page › Summary per person:** one sheet with everything an employee holds (devices in use from the Asset Register + accessories from the Handover Log, minus returns). Each item is checked, then signed once on screen or on paper. The handovers on the sheet become signed with the real signing date; the handover date never changes. An item that was not found keeps its handover open.
+  - New collection `holdSheets`. No SQL or Apps Script change.
 
 ## r53 changes
 - **Sign-in:** the part of the e-mail before `@` is enough. The full e-mail still works.
